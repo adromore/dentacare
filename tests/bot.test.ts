@@ -152,7 +152,9 @@ describe("telegram bot", () => {
 
   it("links an admin account and opens the admin panel only for linked admins", async () => {
     await bot.handleUpdate(message("/admin"));
-    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("faqat bogʻlangan");
+    const first = calls.find((c) => c.method === "sendMessage");
+    expect(String(first?.payload.text)).toContain("Birinchi marta");
+    expect(JSON.stringify(first?.payload.reply_markup)).toContain("Admin panelga kirish");
 
     const admin = await prisma.admin.findFirstOrThrow();
     await prisma.authToken.create({ data: { token: "test-admin", kind: "ADMIN_LINK", adminId: admin.id, expiresAt: new Date(Date.now() + 60_000) } });

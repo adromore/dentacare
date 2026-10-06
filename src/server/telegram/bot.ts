@@ -166,11 +166,9 @@ async function keyboardFor(ctx: Context, l: Locale) {
 }
 
 /** Admin panel as a Mini App (private chats, HTTPS) or a plain link otherwise. */
-function adminPanelButton(ctx: Context) {
+function adminPanelButton(ctx: Context, label = "🛠 Admin panelni ochish") {
   const kb = new InlineKeyboard();
-  return ctx.chat?.type === "private" && publicHttps()
-    ? kb.webApp("🛠 Admin panelni ochish", `${appUrl()}/admin/tg`)
-    : kb.url("🛠 Admin panelni ochish", `${appUrl()}/admin`);
+  return ctx.chat?.type === "private" && publicHttps() ? kb.webApp(label, `${appUrl()}/admin/tg`) : kb.url(label, `${appUrl()}/admin`);
 }
 
 const ADMIN_COMMANDS = [
@@ -252,11 +250,15 @@ function createBot() {
   bot.command("lang", (ctx) => ctx.reply(LANG_PROMPT, { reply_markup: languageKeyboard() }));
 
   const openAdmin = async (ctx: Context) => {
-    if (!(await isAdmin(ctx))) {
-      await ctx.reply("⛔️ Admin panel faqat bogʻlangan administratorlar uchun. Admin panel → Sozlamalar → “Admin panelni botda ochish”.");
+    if (await isAdmin(ctx)) {
+      await ctx.reply("🛠 <b>Admin panel</b>\n\nQabullar, konsultatsiyalar, jadval va sozlamalar.", { ...html, reply_markup: adminPanelButton(ctx) });
       return;
     }
-    await ctx.reply("🛠 <b>Admin panel</b>\n\nQabullar, konsultatsiyalar, jadval va sozlamalar.", { ...html, reply_markup: adminPanelButton(ctx) });
+    // Not linked yet: the Mini App asks for the admin email + password once, then links this Telegram account.
+    await ctx.reply(
+      "🔐 <b>Admin panel</b>\n\nBirinchi marta admin email va parolingiz bilan kiring — shundan keyin panel shu yerda parolsiz ochiladi.",
+      { ...html, reply_markup: adminPanelButton(ctx, "🔐 Admin panelga kirish") },
+    );
   };
   bot.command("admin", openAdmin);
   bot.hears(ADMIN_BUTTON, openAdmin);
@@ -409,4 +411,19 @@ export function getBot() {
   if (!botToken()) return null;
   instance ??= createBot();
   return instance;
+}
+
+/** Called after an admin links their Telegram from the Mini App: refresh their menu and commands. */
+export async function announceAdminLinked(telegramId: string) {
+  const bot = getBot();
+  if (!bot) return;
+  const chatId = Number(telegramId);
+  await bot.api.setMyCommands(ADMIN_COMMANDS, { scope: { type: "chat", chat_id: chatId } }).catch(() => {});
+  const pref = await prisma.telegramUser.findUnique({ where: { id: telegramId }, select: { locale: true } });
+  const l: Locale = pref && isLocale(pref.locale) ? pref.locale : "uz";
+  await bot.api
+    .sendMessage(chatId, "✅ Admin panel Telegram akkauntingizga ulandi. Endi menyudagi “🛠 Admin panel” tugmasi uni parolsiz ochadi.", {
+      reply_markup: mainKeyboard(l, true),
+    })
+    .catch(() => {});
 }

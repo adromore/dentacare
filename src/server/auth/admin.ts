@@ -21,14 +21,28 @@ export async function requireAdmin() {
   return admin;
 }
 
-export async function loginAdmin(email: string, password: string) {
+export async function verifyAdminCredentials(email: string, password: string) {
   const admin = await prisma.admin.findUnique({ where: { email: email.trim().toLowerCase() } });
   if (!admin || !verifyPassword(password, admin.passwordHash)) {
     await new Promise((r) => setTimeout(r, 600)); // slow down guessing
-    return false;
+    return null;
   }
+  return admin;
+}
+
+export async function loginAdmin(email: string, password: string) {
+  const admin = await verifyAdminCredentials(email, password);
+  if (!admin) return false;
   await setAdminCookie(admin.id, "lax");
   return true;
+}
+
+/** One Telegram account per admin: frees it from any other admin first. */
+export async function linkAdminTelegram(adminId: string, telegramId: string) {
+  await prisma.$transaction([
+    prisma.admin.updateMany({ where: { telegramId, NOT: { id: adminId } }, data: { telegramId: null } }),
+    prisma.admin.update({ where: { id: adminId }, data: { telegramId } }),
+  ]);
 }
 
 /**
