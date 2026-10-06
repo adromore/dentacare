@@ -166,11 +166,13 @@ Schema o'zgargan bo'lsa, deploy'dan oldin `migrate deploy` ni ishga tushiring.
 
 **Muqobil:** Supabase (baza + Storage) — `DATABASE_URL`/`DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` kiritilsa, kod Supabase Storage'ga avtomatik o'tadi.
 
-### Admin panel botning ichida
+### Admin panel botning ichida (Mini App)
 
-1. Admin panel → **Sozlamalar** → “Admin panelni botda ochish” → **Telegram akkauntni bog'lash** (havola 15 daqiqa amal qiladi).
-2. Botda Start bosing — menyuda **🛠 Admin panel** tugmasi paydo bo'ladi (`/admin` buyrug'i ham ishlaydi).
-3. Tugma panelni Telegram Mini App sifatida, parolsiz ochadi. Server Telegram imzosini tekshiradi va faqat bog'langan admin akkauntini kiritadi.
+1. Botga `/admin` yozing → **“🔐 Admin panelga kirish”** tugmasi panelni bot ichida Mini App sifatida ochadi.
+2. Birinchi marta admin email va parolini kiriting — Telegram akkauntingiz admin hisobiga bog'lanadi.
+3. Shundan keyin menyuda **🛠 Admin panel** tugmasi paydo bo'ladi va panel parolsiz ochiladi (server Telegram imzosini tekshiradi).
+
+Muqobil: Admin → Sozlamalar → “Admin panelni botda ochish” → bir martalik bog'lash havolasi (parol so'ramaydi).
 
 > **Production'ga chiqishdan oldin:** Vercel Hobby notijorat foydalanish uchun mo'ljallangan — real klinika uchun Pro yoki boshqa hosting kerak. Neon Free faolsiz paytda bazani “uxlatadi” (birinchi so'rov ~1 soniya sekinroq bo'ladi). O'zbekistonning shaxsga doir ma'lumotlar qonunidagi lokalizatsiya talabini yurist bilan aniqlang. Kod oddiy PostgreSQL ustida ishlaydi, shuning uchun mahalliy serverga ko'chirish oson.
 
