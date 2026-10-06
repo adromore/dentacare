@@ -21,6 +21,7 @@ export async function changePasswordAction(current: string, next: string): Promi
   const admin = await requireAdmin();
   if (next.length < 8) return { ok: false, error: "Yangi parol kamida 8 belgidan iborat boʻlsin" };
   const row = await prisma.admin.findUniqueOrThrow({ where: { id: admin.id } });
+  if (!row.passwordHash) return { ok: false, error: "Bu admin faqat Telegram orqali kiradi — paroli yoʻq" };
   if (!verifyPassword(current, row.passwordHash)) return { ok: false, error: "Joriy parol notoʻgʻri" };
   await prisma.admin.update({ where: { id: admin.id }, data: { passwordHash: hashPassword(next) } });
   return { ok: true, data: null };

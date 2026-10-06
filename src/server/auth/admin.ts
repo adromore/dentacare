@@ -23,7 +23,7 @@ export async function requireAdmin() {
 
 export async function verifyAdminCredentials(email: string, password: string) {
   const admin = await prisma.admin.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!admin || !verifyPassword(password, admin.passwordHash)) {
+  if (!admin?.passwordHash || !verifyPassword(password, admin.passwordHash)) {
     await new Promise((r) => setTimeout(r, 600)); // slow down guessing
     return null;
   }

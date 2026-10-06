@@ -188,6 +188,16 @@ const html = { parse_mode: "HTML" as const, link_preview_options: { is_disabled:
 function createBot() {
   const bot = new Bot(botToken());
 
+  // Remember who talks to the bot (name, username) — Settings → Adminlar lets the owner promote them.
+  bot.use(async (ctx, next) => {
+    if (ctx.chat?.type === "private" && ctx.from && !ctx.from.is_bot) {
+      const id = String(ctx.from.id);
+      const data = { firstName: fullName(ctx) || null, username: ctx.from.username ?? null, lastSeenAt: new Date() };
+      await prisma.telegramUser.upsert({ where: { id }, update: data, create: { id, ...data } }).catch(() => {});
+    }
+    await next();
+  });
+
   // ── /start (+ deep links) ─────────────────────────────
   bot.command("start", async (ctx) => {
     const l = await localeFor(ctx);
@@ -254,14 +264,15 @@ function createBot() {
       await ctx.reply("🛠 <b>Admin panel</b>\n\nQabullar, konsultatsiyalar, jadval va sozlamalar.", { ...html, reply_markup: adminPanelButton(ctx) });
       return;
     }
-    // Not linked yet: the Mini App asks for the admin email + password once, then links this Telegram account.
+    // Access is decided by Telegram user id only — tell them their id so an admin can add it.
     await ctx.reply(
-      "🔐 <b>Admin panel</b>\n\nBirinchi marta admin email va parolingiz bilan kiring — shundan keyin panel shu yerda parolsiz ochiladi.",
-      { ...html, reply_markup: adminPanelButton(ctx, "🔐 Admin panelga kirish") },
+      `⛔️ <b>Admin panelga ruxsat yoʻq</b>\n\nSizning Telegram ID: <code>${ctx.from?.id}</code>\n\nKlinika administratori bu ID'ni Admin panel → Sozlamalar → <b>Adminlar</b> boʻlimiga qoʻshsa, panel shu yerda parolsiz ochiladi.`,
+      html,
     );
   };
   bot.command("admin", openAdmin);
   bot.hears(ADMIN_BUTTON, openAdmin);
+  bot.command("id", (ctx) => ctx.reply(`Sizning Telegram ID: <code>${ctx.from?.id}</code>`, html));
 
   bot.callbackQuery(/^lang:(uz|ru|en)$/, async (ctx) => {
     const l = ctx.match[1] as Locale;
@@ -413,7 +424,7 @@ export function getBot() {
   return instance;
 }
 
-/** Called after an admin links their Telegram from the Mini App: refresh their menu and commands. */
+/** Called after a Telegram user gets admin access: refresh their menu and commands. */
 export async function announceAdminLinked(telegramId: string) {
   const bot = getBot();
   if (!bot) return;
@@ -422,8 +433,19 @@ export async function announceAdminLinked(telegramId: string) {
   const pref = await prisma.telegramUser.findUnique({ where: { id: telegramId }, select: { locale: true } });
   const l: Locale = pref && isLocale(pref.locale) ? pref.locale : "uz";
   await bot.api
-    .sendMessage(chatId, "✅ Admin panel Telegram akkauntingizga ulandi. Endi menyudagi “🛠 Admin panel” tugmasi uni parolsiz ochadi.", {
+    .sendMessage(chatId, "✅ Sizga admin panelga ruxsat berildi. Menyudagi “🛠 Admin panel” tugmasi uni shu yerda, parolsiz ochadi.", {
       reply_markup: mainKeyboard(l, true),
     })
     .catch(() => {});
+}
+
+/** Called after admin access is removed: back to the customer menu. */
+export async function announceAdminRemoved(telegramId: string) {
+  const bot = getBot();
+  if (!bot) return;
+  const chatId = Number(telegramId);
+  await bot.api.deleteMyCommands({ scope: { type: "chat", chat_id: chatId } }).catch(() => {});
+  const pref = await prisma.telegramUser.findUnique({ where: { id: telegramId }, select: { locale: true } });
+  const l: Locale = pref && isLocale(pref.locale) ? pref.locale : "uz";
+  await bot.api.sendMessage(chatId, "Admin panelga ruxsatingiz olib tashlandi.", { reply_markup: mainKeyboard(l) }).catch(() => {});
 }

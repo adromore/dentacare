@@ -13,6 +13,7 @@ import {
   Settings,
   Stethoscope,
   Syringe,
+  UserCog,
   Users,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const NAV = [
   { href: "/admin/doctors", label: "Shifokorlar", icon: Stethoscope },
   { href: "/admin/services", label: "Xizmatlar", icon: Syringe },
   { href: "/admin/schedule", label: "Jadval", icon: CalendarDays },
+  { href: "/admin/admins", label: "Adminlar", icon: UserCog },
   { href: "/admin/settings", label: "Sozlamalar", icon: Settings },
 ];
 
@@ -37,7 +39,7 @@ export function AdminShell({
   counts,
   children,
 }: {
-  admin: { name: string; email: string };
+  admin: { name: string; email: string | null };
   clinicName: string;
   counts: { appointments: number; consultations: number };
   children: ReactNode;
@@ -91,7 +93,7 @@ export function AdminShell({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{admin.name}</p>
-            <p className="truncate text-xs text-white/50">{admin.email}</p>
+            <p className="truncate text-xs text-white/50">{admin.email ?? "Telegram orqali"}</p>
           </div>
           <form action={logoutAction}>
             <button className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white" title="Chiqish" aria-label="Chiqish">

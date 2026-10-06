@@ -20,16 +20,19 @@ export async function setupBot({ webhook = true }: { webhook?: boolean } = {}): 
       { command: "start", description: "Bosh menyu" },
       { command: "lang", description: "Tilni oʻzgartirish" },
       { command: "chatid", description: "Shu chat ID raqami (admin uchun)" },
+      { command: "id", description: "Mening Telegram ID raqamim" },
     ],
     ru: [
       { command: "start", description: "Главное меню" },
       { command: "lang", description: "Сменить язык" },
       { command: "chatid", description: "ID этого чата (для админа)" },
+      { command: "id", description: "Мой Telegram ID" },
     ],
     en: [
       { command: "start", description: "Main menu" },
       { command: "lang", description: "Change language" },
       { command: "chatid", description: "This chat ID (for admins)" },
+      { command: "id", description: "My Telegram ID" },
     ],
   };
   // Default (any app language) = Uzbek; ru/en apps get translated command hints.

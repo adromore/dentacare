@@ -150,11 +150,19 @@ describe("telegram bot", () => {
     expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("Teeth cleaning");
   });
 
-  it("links an admin account and opens the admin panel only for linked admins", async () => {
+  it("records who talks to the bot (for promoting admins in Settings)", async () => {
+    await bot.handleUpdate(message("/id"));
+    const row = await prisma.telegramUser.findUniqueOrThrow({ where: { id: String(USER.id) } });
+    expect(row.firstName).toBe("Test User");
+    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain(String(USER.id));
+  });
+
+  it("opens the admin panel only for admin Telegram ids — no password form", async () => {
     await bot.handleUpdate(message("/admin"));
     const first = calls.find((c) => c.method === "sendMessage");
-    expect(String(first?.payload.text)).toContain("Birinchi marta");
-    expect(JSON.stringify(first?.payload.reply_markup)).toContain("Admin panelga kirish");
+    expect(String(first?.payload.text)).toContain("ruxsat yoʻq");
+    expect(String(first?.payload.text)).toContain(String(USER.id));
+    expect(first?.payload.reply_markup).toBeUndefined();
 
     const admin = await prisma.admin.findFirstOrThrow();
     await prisma.authToken.create({ data: { token: "test-admin", kind: "ADMIN_LINK", adminId: admin.id, expiresAt: new Date(Date.now() + 60_000) } });
