@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { getServices } from "@/server/queries";
 import { PageHero } from "@/components/layout/page-hero";
 import { ButtonLink } from "@/components/ui/button";
-import { Img } from "@/components/ui/misc";
+import { Picture } from "@/components/ui/misc";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -32,9 +32,7 @@ export default async function PricesPage() {
                   href={`/services/${s.slug}`}
                   className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3.5 transition-colors hover:bg-canvas sm:grid-cols-[auto_1fr_140px_180px] sm:gap-4 sm:px-5"
                 >
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-brand-50 p-1">
-                    {s.imageUrl ? <Img src={s.imageUrl} alt="" className="size-full object-contain" /> : null}
-                  </span>
+                  <Picture src={s.imageUrl} className="size-11 rounded-xl" />
                   <span className="min-w-0">
                     <span className="block font-semibold text-ink">{s.name}</span>
                     <span className="block text-xs text-muted sm:hidden">{t.common.minutes(s.durationMin)}</span>

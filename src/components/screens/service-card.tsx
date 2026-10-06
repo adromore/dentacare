@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronRight, Clock } from "lucide-react";
+import { ArrowUpRight, Clock } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import type { ServiceDTO } from "@/server/queries";
-import { Img } from "@/components/ui/misc";
+import { Picture } from "@/components/ui/misc";
 import { cn } from "@/lib/utils";
 
+/** Grid card: photo on top, name, short description, price and duration. */
 export function ServiceCard({ service, base, className }: { service: ServiceDTO; base: string; className?: string }) {
   const { t } = useI18n();
   return (
@@ -15,27 +16,36 @@ export function ServiceCard({ service, base, className }: { service: ServiceDTO;
       href={`${base}/services/${service.slug}`}
       className={cn("card group flex flex-col overflow-hidden transition-shadow hover:shadow-float", className)}
     >
-      <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-b from-brand-50 to-white p-3">
-        {service.imageUrl ? (
-          <Img src={service.imageUrl} alt={service.name} className="h-full w-full object-contain transition-transform group-hover:scale-105" />
-        ) : null}
+      <div className="relative">
+        <Picture src={service.imageUrl} alt={service.name} className="aspect-[4/3] transition-transform duration-300 group-hover:scale-[1.03]" />
+        <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">
+          {service.priceLabel}
+        </span>
       </div>
-      <div className="flex flex-1 flex-col p-3 pt-2 sm:p-4 sm:pt-2">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="leading-snug font-semibold text-ink">{service.name}</p>
         <p className="mt-0.5 line-clamp-2 text-xs text-muted sm:text-sm">{service.shortDescription}</p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-          <div>
-            <p className="text-sm font-bold text-brand-600">{service.priceLabel}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted">
-              <Clock className="size-3" />
-              {t.common.minutes(service.durationMin)}
-            </p>
-          </div>
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-500 transition-colors group-hover:bg-brand-500 group-hover:text-white">
-            <ChevronRight className="size-4" />
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <span className="flex items-center gap-1 text-xs text-muted">
+            <Clock className="size-3.5" />
+            {t.common.minutes(service.durationMin)}
+          </span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-500 group-hover:text-white">
+            <ArrowUpRight className="size-4" />
           </span>
         </div>
       </div>
+    </Link>
+  );
+}
+
+/** Compact card for horizontal carousels (Mini App home). */
+export function ServiceTile({ service, base }: { service: ServiceDTO; base: string }) {
+  return (
+    <Link href={`${base}/services/${service.slug}`} className="group w-40 shrink-0 snap-start">
+      <Picture src={service.imageUrl} alt={service.name} className="aspect-[4/5] rounded-2xl shadow-card" />
+      <p className="mt-2 line-clamp-1 text-sm font-semibold text-ink">{service.name}</p>
+      <p className="text-xs font-medium text-brand-600">{service.priceLabel}</p>
     </Link>
   );
 }

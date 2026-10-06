@@ -9,7 +9,7 @@ import { ScreenHeader } from "@/components/layout/screen-header";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { MonthCalendar } from "@/components/ui/calendar";
 import { TimeSlots } from "@/components/ui/time-slots";
-import { Avatar, Img, Rating } from "@/components/ui/misc";
+import { Avatar, Picture, Rating } from "@/components/ui/misc";
 import { Skeleton, Spinner } from "@/components/ui/spinner";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, api } from "@/lib/api-client";
@@ -399,9 +399,7 @@ function StepServices({ services, selected, onSelect }: { services: ServiceDTO[]
               selected === s.id ? "ring-brand-500" : "ring-transparent hover:ring-brand-200",
             )}
           >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-50 p-1.5">
-              {s.imageUrl ? <Img src={s.imageUrl} alt="" className="size-full object-contain" /> : null}
-            </span>
+            <Picture src={s.imageUrl} className="size-14 shrink-0 rounded-2xl" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold text-ink">{s.name}</span>
               <span className="block truncate text-xs text-muted">{s.shortDescription}</span>
@@ -524,9 +522,7 @@ function ReviewCard({
       <p className="mb-3 font-semibold text-ink">{t.booking.review}</p>
       {service?.imageUrl ? (
         <div className="card mb-3 flex items-center gap-3 p-3">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-50 p-1.5">
-            <Img src={service.imageUrl} alt="" className="size-full object-contain" />
-          </span>
+          <Picture src={service.imageUrl} className="size-14 shrink-0 rounded-2xl" />
           <div>
             <p className="font-semibold text-ink">{service.name}</p>
             <p className="text-sm text-muted">{service.shortDescription}</p>

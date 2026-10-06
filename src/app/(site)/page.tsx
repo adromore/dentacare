@@ -9,8 +9,8 @@ import { ServiceCard } from "@/components/screens/service-card";
 import { DoctorTile } from "@/components/screens/doctor-card";
 import { ConsultationForm } from "@/components/screens/consultation-form";
 import { ContactActions, ContactList, MapEmbed } from "@/components/screens/contact-card";
+import { PHOTOS } from "@/lib/photos";
 
-const HERO_PHOTO = "https://images.unsplash.com/photo-1758600587683-d86675a2f6e9?w=900&h=1000&fit=crop&crop=faces&q=80&auto=format";
 const ADVANTAGE_ICONS = [ShieldCheck, HeartHandshake, Award, CalendarClock];
 
 export default async function HomePage() {
@@ -76,7 +76,7 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-brand-200 to-brand-500 opacity-30 blur-2xl" />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-brand-100 shadow-float sm:aspect-[9/10]">
-              <Img src={HERO_PHOTO} alt={clinic.name} className="size-full object-cover" loading="eager" />
+              <Img src={PHOTOS.heroSmile} alt={clinic.name} className="size-full object-cover" loading="eager" />
             </div>
             <div className="absolute -bottom-5 -left-3 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-float sm:-left-6">
               <span className="flex size-10 items-center justify-center rounded-xl bg-amber-50">

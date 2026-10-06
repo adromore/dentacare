@@ -55,6 +55,9 @@ const uz = {
   },
   home: {
     miniTitle: "Tabassumingiz — bizning ustuvor maqsadimiz",
+    hello: (name: string) => `Assalomu alaykum, ${name}! 👋`,
+    helloGuest: "Xush kelibsiz! 👋",
+    callUs: "Qoʻngʻiroq qilish",
     miniSubtitle: "Zamonaviy stomatologiya xizmatlari va tajribali shifokorlar.",
     webBadge: "Zamonaviy stomatologiya klinikasi",
     webTitle: "Tabassumingiz — bizning ilhomimiz",
@@ -320,6 +323,9 @@ const ru: Dict = {
   },
   home: {
     miniTitle: "Ваша улыбка — наш главный приоритет",
+    hello: (name: string) => `Здравствуйте, ${name}! 👋`,
+    helloGuest: "Добро пожаловать! 👋",
+    callUs: "Позвонить",
     miniSubtitle: "Современная стоматология и опытные врачи.",
     webBadge: "Современная стоматологическая клиника",
     webTitle: "Ваша улыбка — наше вдохновение",
@@ -584,6 +590,9 @@ const en: Dict = {
   },
   home: {
     miniTitle: "Your smile is our top priority",
+    hello: (name: string) => `Hello, ${name}! 👋`,
+    helloGuest: "Welcome! 👋",
+    callUs: "Call us",
     miniSubtitle: "Modern dental care and experienced doctors.",
     webBadge: "Modern dental clinic",
     webTitle: "Your smile — our inspiration",

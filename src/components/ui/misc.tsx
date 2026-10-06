@@ -1,11 +1,38 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Star } from "lucide-react";
-import { cn, initials } from "@/lib/utils";
+import { cn, initials, isIllustration } from "@/lib/utils";
 
 /** Plain <img>: remote photos (Unsplash, Supabase Storage) and local SVGs; no optimizer needed. */
 export function Img({ alt, className, ...props }: ComponentProps<"img">) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img alt={alt ?? ""} loading="lazy" decoding="async" className={className} {...props} />;
+}
+
+/** Service/hero picture: photos fill the box, built-in SVG illustrations sit on a soft blue backdrop. */
+export function Picture({
+  src,
+  alt = "",
+  className,
+  eager,
+}: {
+  src: string | null | undefined;
+  alt?: string;
+  className?: string;
+  eager?: boolean;
+}) {
+  const illustration = isIllustration(src);
+  return (
+    <div className={cn("overflow-hidden bg-gradient-to-b from-brand-50 to-brand-100/60", className)}>
+      {src ? (
+        <Img
+          src={src}
+          alt={alt}
+          loading={eager ? "eager" : "lazy"}
+          className={cn("size-full", illustration ? "object-contain p-[8%]" : "object-cover")}
+        />
+      ) : null}
+    </div>
+  );
 }
 
 export function Avatar({ src, name, className }: { src?: string | null; name: string; className?: string }) {

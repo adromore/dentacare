@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/client";
 import type { DoctorDTO, ServiceDetailDTO } from "@/server/queries";
 import { ScreenHeader } from "@/components/layout/screen-header";
 import { ButtonLink } from "@/components/ui/button";
-import { Img } from "@/components/ui/misc";
+import { Picture } from "@/components/ui/misc";
 import { DoctorRow } from "./doctor-card";
 
 export function ServiceDetail({
@@ -81,9 +81,7 @@ export function ServiceDetail({
     return (
       <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
         <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
-          <div className="card flex aspect-square items-center justify-center bg-gradient-to-b from-brand-50 to-white p-10 lg:sticky lg:top-24">
-            {service.imageUrl ? <Img src={service.imageUrl} alt={service.name} className="h-full w-full object-contain" /> : null}
-          </div>
+          <Picture src={service.imageUrl} alt={service.name} eager className="aspect-[4/3] rounded-[2rem] shadow-card lg:sticky lg:top-24" />
           <div>
             {info}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -106,9 +104,7 @@ export function ServiceDetail({
   return (
     <div className="px-4 pt-2 pb-32">
       <ScreenHeader title={t.services.detailTitle} backHref={`${base}/services`} />
-      <div className="card mt-2 flex aspect-[16/10] items-center justify-center bg-gradient-to-b from-brand-50 to-white p-6">
-        {service.imageUrl ? <Img src={service.imageUrl} alt={service.name} className="h-full w-full object-contain" loading="eager" /> : null}
-      </div>
+      <Picture src={service.imageUrl} alt={service.name} eager className="mt-2 aspect-[16/10] rounded-3xl shadow-card" />
       <div className="mt-5">{info}</div>
       {doctorList}
       <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 px-4 pt-3 backdrop-blur">

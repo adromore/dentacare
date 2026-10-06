@@ -1,97 +1,150 @@
 import Link from "next/link";
-import { CalendarPlus, ChevronRight, Gift, LayoutGrid } from "lucide-react";
+import { Award, CalendarPlus, ChevronRight, Gift, HeartHandshake, Phone, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { getSettings, toClinicInfo } from "@/server/settings";
 import { getDoctors, getServices } from "@/server/queries";
 import { ButtonLink } from "@/components/ui/button";
-import { Img, SectionTitle } from "@/components/ui/misc";
-import { Logo } from "@/components/layout/logo";
-import { ServiceCard } from "@/components/screens/service-card";
-import { DoctorRow } from "@/components/screens/doctor-card";
+import { Img } from "@/components/ui/misc";
+import { ServiceTile } from "@/components/screens/service-card";
+import { DoctorSlide } from "@/components/screens/doctor-card";
 import { ContactActions, ContactList } from "@/components/screens/contact-card";
+import { MiniGreeting } from "@/components/screens/mini-greeting";
+import { PHOTOS } from "@/lib/photos";
+
+const ADVANTAGE_ICONS = [ShieldCheck, HeartHandshake, Award, Sparkles];
+
+function SectionHead({ title, href, more }: { title: string; href?: string; more?: string }) {
+  return (
+    <div className="mb-3 flex items-end justify-between px-4">
+      <h2 className="text-lg font-bold text-ink">{title}</h2>
+      {href ? (
+        <Link href={href} className="flex items-center gap-0.5 text-sm font-semibold text-brand-600">
+          {more} <ChevronRight className="size-4" />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
 
 export default async function MiniHome() {
   const { locale, t } = await getI18n();
   const [settings, services, doctors] = await Promise.all([getSettings(), getServices(locale), getDoctors(locale)]);
   const clinic = toClinicInfo(settings, locale);
+  const reviews = doctors.reduce((sum, d) => sum + d.reviewsCount, 0);
+  const rating = doctors.length ? doctors.reduce((sum, d) => sum + d.rating, 0) / doctors.length : 5;
 
   return (
-    <div className="space-y-7 px-4 pt-4 pb-4">
-      <header className="flex justify-center">
-        <Logo name={clinic.name} href="/tg" />
-      </header>
-
-      {/* Hero */}
-      <section className="card overflow-hidden bg-gradient-to-b from-white to-brand-50 px-5 pt-6 pb-5 text-center">
-        <h1 className="text-[26px] leading-tight font-bold text-ink">{t.home.miniTitle}</h1>
-        <p className="mx-auto mt-2 max-w-xs text-[15px] text-muted">{t.home.miniSubtitle}</p>
-        <Img src="/illustrations/tooth-hero.svg" alt="" className="mx-auto mt-2 h-52 w-auto animate-pop" loading="eager" />
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {clinic.stats.map((s) => (
-            <div key={s.label} className="rounded-2xl bg-white/80 px-3 py-2.5">
-              <p className="text-lg font-bold text-brand-600">{s.value}</p>
-              <p className="text-xs text-muted">{s.label}</p>
+    <div className="pb-6">
+      {/* Hero: real photo with the app bar on top of it */}
+      <section className="relative overflow-hidden rounded-b-[2rem] bg-brand-800">
+        <Img
+          src={PHOTOS.heroSmile}
+          alt=""
+          loading="eager"
+          className="absolute inset-0 size-full object-cover object-[50%_8%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-900/95 via-brand-900/45 to-brand-900/25" />
+        <div className="relative px-4 pt-4 pb-10 text-white">
+          <header className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-white shadow-lg">
+                <Img src="/illustrations/tooth-mark.svg" alt="" className="size-7" loading="eager" />
+              </span>
+              <div className="leading-tight">
+                <p className="text-[17px] font-bold">{clinic.name}</p>
+                <p className="text-xs text-white/75">{t.home.webBadge}</p>
+              </div>
             </div>
-          ))}
+            <a
+              href={`tel:${clinic.phone}`}
+              aria-label={t.home.callUs}
+              className="flex size-10 items-center justify-center rounded-2xl bg-white/15 backdrop-blur transition-colors hover:bg-white/25"
+            >
+              <Phone className="size-5" />
+            </a>
+          </header>
+
+          <div className="mt-28">
+            <MiniGreeting className="text-sm font-medium text-white/85" />
+            <h1 className="mt-1 text-[28px] leading-[1.15] font-extrabold tracking-tight">{t.home.miniTitle}</h1>
+            <p className="mt-2 max-w-xs text-sm text-white/80">{t.home.miniSubtitle}</p>
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
+              <Star className="size-3.5 fill-amber-400 text-amber-400" />
+              {rating.toFixed(1)} · {t.common.reviews(reviews)}
+            </span>
+          </div>
         </div>
-        <div className="mt-5 space-y-2.5">
+      </section>
+
+      {/* Main actions, overlapping the hero */}
+      <div className="relative z-10 -mt-6 px-4">
+        <div className="card space-y-2.5 p-3">
           <ButtonLink href="/tg/consultation" size="lg" block>
             <Gift /> {t.home.ctaConsult}
           </ButtonLink>
-          <ButtonLink href="/tg/services" size="lg" variant="white" block className="shadow-card">
-            <LayoutGrid /> {t.home.ctaServices}
+          <ButtonLink href="/tg/booking" size="lg" variant="secondary" block>
+            <CalendarPlus /> {t.home.book}
           </ButtonLink>
         </div>
+      </div>
+
+      {/* Trust indicators */}
+      <div className="mx-4 mt-4 grid grid-cols-4 divide-x divide-line rounded-2xl bg-white py-3 shadow-card">
+        {clinic.stats.map((s) => (
+          <div key={s.label} className="px-1 text-center">
+            <p className="text-[15px] font-extrabold text-brand-600">{s.value}</p>
+            <p className="mt-0.5 text-[10px] leading-tight text-muted">{s.label}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Services carousel */}
+      <section className="mt-7">
+        <SectionHead title={t.home.services} href="/tg/services" more={t.common.seeAll} />
+        <div className="scrollbar-none flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+          {services.map((s) => (
+            <ServiceTile key={s.id} service={s} base="/tg" />
+          ))}
+        </div>
       </section>
 
-      {/* Quick booking */}
-      <Link href="/tg/booking" className="card flex items-center gap-4 p-4 transition-shadow hover:shadow-float">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-white">
-          <CalendarPlus className="size-6" />
-        </span>
-        <span className="flex-1">
-          <span className="block font-semibold text-ink">{t.home.book}</span>
-          <span className="block text-sm text-muted">{t.booking.chooseService} · {t.booking.chooseDoctor}</span>
-        </span>
-        <ChevronRight className="size-5 text-muted" />
-      </Link>
+      {/* Doctors carousel */}
+      <section className="mt-7">
+        <SectionHead title={t.home.doctors} href="/tg/doctors" more={t.common.seeAll} />
+        <div className="scrollbar-none flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+          {doctors.map((d) => (
+            <DoctorSlide key={d.id} doctor={d} base="/tg" />
+          ))}
+        </div>
+      </section>
 
-      <section>
-        <SectionTitle
-          title={t.home.services}
-          action={
-            <Link href="/tg/services" className="text-sm font-semibold text-brand-600">
-              {t.common.seeAll}
-            </Link>
-          }
-        />
+      {/* Why us */}
+      <section className="mt-6 px-4">
+        <h2 className="mb-3 text-lg font-bold text-ink">{t.home.whyUs}</h2>
         <div className="grid grid-cols-2 gap-3">
-          {services.slice(0, 4).map((s) => (
-            <ServiceCard key={s.id} service={s} base="/tg" />
-          ))}
+          {t.home.advantages.map((a, i) => {
+            const Icon = ADVANTAGE_ICONS[i % ADVANTAGE_ICONS.length];
+            return (
+              <div key={a.title} className="card p-3.5">
+                <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-500">
+                  <Icon className="size-5" />
+                </span>
+                <p className="mt-2.5 text-sm leading-snug font-semibold text-ink">{a.title}</p>
+                <p className="mt-0.5 line-clamp-3 text-xs text-muted">{a.text}</p>
+              </div>
+            );
+          })}
         </div>
       </section>
 
-      <section>
-        <SectionTitle
-          title={t.home.doctors}
-          action={
-            <Link href="/tg/doctors" className="text-sm font-semibold text-brand-600">
-              {t.common.seeAll}
-            </Link>
-          }
-        />
-        <div className="space-y-3">
-          {doctors.slice(0, 2).map((d) => (
-            <DoctorRow key={d.id} doctor={d} base="/tg" />
-          ))}
+      {/* Contact */}
+      <section className="mx-4 mt-6 overflow-hidden rounded-[var(--radius-card)] bg-white shadow-card">
+        <Img src={PHOTOS.clinicRoom} alt="" className="h-32 w-full object-cover" />
+        <div className="p-4">
+          <h2 className="mb-4 text-lg font-bold text-ink">{t.contact.title}</h2>
+          <ContactList clinic={clinic} />
+          <ContactActions clinic={clinic} className="mt-5" />
         </div>
-      </section>
-
-      <section className="card p-4">
-        <h2 className="mb-4 text-lg font-bold text-ink">{t.contact.title}</h2>
-        <ContactList clinic={clinic} />
-        <ContactActions clinic={clinic} className="mt-5" />
       </section>
     </div>
   );

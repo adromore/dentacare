@@ -25,3 +25,13 @@ export function initials(name: string): string {
 export function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+
+/** Built-in SVG illustrations are shown whole ("contain"); photos fill their box ("cover"). */
+export function isIllustration(url: string | null | undefined) {
+  return Boolean(url && /\.svg($|\?)/i.test(url));
+}
+
+/** Unsplash photo URL sized for our cards. */
+export function unsplashPhoto(id: string, w = 800, h = 600) {
+  return `https://images.unsplash.com/${id}?w=${w}&h=${h}&fit=crop&q=80&auto=format`;
+}

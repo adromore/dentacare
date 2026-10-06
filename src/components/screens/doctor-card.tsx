@@ -1,6 +1,6 @@
 "use client";
 
-import { BriefcaseMedical } from "lucide-react";
+import { BriefcaseMedical, Star } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import type { DoctorDTO } from "@/server/queries";
 import { Avatar, Rating } from "@/components/ui/misc";
@@ -25,6 +25,29 @@ export function DoctorRow({ doctor, base, bookHref, className }: { doctor: Docto
         </div>
         {doctor.bio ? <p className="mt-2 line-clamp-2 text-xs text-muted">{doctor.bio}</p> : null}
         <ButtonLink href={bookHref ?? `${base}/booking?doctor=${doctor.id}`} variant="secondary" size="sm" className="mt-3">
+          {t.doctors.choose}
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
+
+/** Compact doctor card for horizontal carousels (Mini App home). */
+export function DoctorSlide({ doctor, base }: { doctor: DoctorDTO; base: string }) {
+  const { t } = useI18n();
+  return (
+    <div className="card w-44 shrink-0 snap-start overflow-hidden">
+      <div className="relative aspect-[4/5] bg-brand-50">
+        <Avatar src={doctor.photoUrl} name={doctor.name} className="size-full rounded-none text-3xl" />
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">
+          <Star className="size-3 fill-amber-400 text-amber-400" /> {doctor.rating.toFixed(1)}
+        </span>
+      </div>
+      <div className="p-3">
+        <p className="line-clamp-1 text-sm font-semibold text-ink">{doctor.name}</p>
+        <p className="line-clamp-1 text-xs font-medium text-brand-600">{doctor.specialty}</p>
+        <p className="mt-0.5 text-[11px] text-muted">{t.common.yearsExp(doctor.experienceYears)}</p>
+        <ButtonLink href={`${base}/booking?doctor=${doctor.id}`} variant="secondary" size="xs" block className="mt-2.5">
           {t.doctors.choose}
         </ButtonLink>
       </div>

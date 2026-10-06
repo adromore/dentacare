@@ -5,6 +5,7 @@ import { getSettings, toClinicInfo } from "@/server/settings";
 import { PageHero } from "@/components/layout/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { Img } from "@/components/ui/misc";
+import { PHOTOS } from "@/lib/photos";
 
 const ICONS = [ShieldCheck, HeartHandshake, Award, CalendarClock];
 
@@ -39,9 +40,7 @@ export default async function AboutPage() {
             {t.home.ctaConsult}
           </ButtonLink>
         </div>
-        <div className="card flex aspect-square items-center justify-center bg-gradient-to-b from-brand-50 to-white p-10">
-          <Img src="/illustrations/tooth-hero.svg" alt="" className="size-full" loading="eager" />
-        </div>
+        <Img src={PHOTOS.clinicRoom} alt="" loading="eager" className="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card" />
       </div>
       <div className="mx-auto mt-12 grid max-w-6xl gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
         {t.home.advantages.map((a, i) => {

@@ -5,6 +5,7 @@ import { PrismaClient, type AppointmentStatus, type BookingSource } from "../src
 import { PrismaPg } from "@prisma/adapter-pg";
 import { DEFAULT_SETTINGS } from "../src/server/defaults";
 import { hashPassword } from "../src/server/auth/password";
+import { SERVICE_PHOTOS } from "../src/lib/photos";
 import { addDays, dateKeyToDbDate, fromLocal, todayKey, weekdayOf } from "../src/lib/time";
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -306,7 +307,7 @@ async function main() {
       data: {
         slug: s.slug,
         category: s.category,
-        imageUrl: s.image,
+        imageUrl: SERVICE_PHOTOS[s.slug] ?? s.image,
         priceType: s.priceType,
         price: s.price,
         durationMin: s.durationMin,
