@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/dictionaries";
 
-export type LocalizedText = { uz: string; ru: string };
-export type LocalizedList = { uz: string[]; ru: string[] };
+export type LocalizedText = { uz: string; ru: string; en: string };
+export type LocalizedList = { uz: string[]; ru: string[]; en: string[] };
 
 /** Pick a translation from a JSON `{ uz, ru }` column, falling back to Uzbek. */
 export function tr(value: unknown, locale: Locale): string {
@@ -25,11 +25,12 @@ export function trList(value: unknown, locale: Locale): string[] {
 
 export function asLocalizedText(value: unknown): LocalizedText {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  return { uz: typeof v.uz === "string" ? v.uz : "", ru: typeof v.ru === "string" ? v.ru : "" };
+  const str = (x: unknown) => (typeof x === "string" ? x : "");
+  return { uz: str(v.uz), ru: str(v.ru), en: str(v.en) };
 }
 
 export function asLocalizedList(value: unknown): LocalizedList {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const list = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : []);
-  return { uz: list(v.uz), ru: list(v.ru) };
+  return { uz: list(v.uz), ru: list(v.ru), en: list(v.en) };
 }

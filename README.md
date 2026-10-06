@@ -12,6 +12,8 @@ Kichik stomatologiya klinikasi uchun yagona tizim:
 Barcha qismlar bitta backend va bitta PostgreSQL bazadan foydalanadi. Bir joyda yaratilgan qabul boshqa joylarda ham ko‘rinadi.
 Qabul qilingan arxitektura qarorlari: [docs/SPEC.md](docs/SPEC.md).
 
+**Tillar:** o‘zbek (standart), rus, ingliz.
+
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL · Prisma 7 · grammY · Vitest
 
 ---
@@ -129,38 +131,48 @@ Bot token yo‘q bo‘lsa, xabarlar yuborilmaydi. Ular `notifications` jadvaliga
 
 ---
 
-## 3. Deploy (bepul demo: Vercel + Supabase)
+## 3. Deploy (hozirgi holat: Vercel + Neon + Vercel Blob, $0)
 
-1. **Supabase** → yangi loyiha.
-   - *Project Settings → Database → Connection string*:
-     - `DATABASE_URL` = **Transaction pooler** (port `6543`);
-     - `DIRECT_URL` = **Session pooler** yoki direct (port `5432`) — migratsiyalar uchun.
-   - *Storage* → `uploads` nomli **public** bucket yarating.
-   - `SUPABASE_URL` va `SUPABASE_SERVICE_ROLE_KEY` ni *Project Settings → API* dan oling (rasm yuklash uchun).
-2. Migratsiya va demo ma’lumotlar (lokal kompyuterdan, `.env` da Supabase URL’lari bilan):
+**Production:** https://dentacare-peach.vercel.app — Vercel loyihasi `bek-community/dentacare`, funksiyalar `fra1` (Frankfurt) mintaqasida.
+
+| Qism | Xizmat |
+|---|---|
+| Sayt, API, cron | Vercel (Hobby) |
+| PostgreSQL | Neon (Vercel Marketplace, Free, Frankfurt) — `DATABASE_URL` (pooled) / `DATABASE_URL_UNPOOLED` |
+| Rasmlar | Vercel Blob (public store `dentacare-uploads`) — `BLOB_READ_WRITE_TOKEN` |
+| Bot | Telegram webhook → `/api/telegram/webhook` |
+
+Production sirlari Vercel'da saqlanadi. Ularning lokal nusxasi `.env.vercel` faylida turadi (git'ga ham, Vercel'ga ham yuklanmaydi). Bu faylni Next.js o'qimaydi.
+
+**Production bazasi bilan ishlash** (`.env.vercel` orqali):
 
 ```bash
-npm run db:deploy
+node scripts/with-prod-env.mjs npx prisma migrate deploy
 ```
 
 ```bash
-npm run db:seed
+node scripts/with-prod-env.mjs npm run bot:setup
 ```
 
-3. **GitHub** ga push qiling → **Vercel** → *Import project*. *Environment Variables* bo‘limiga `.env.example` dagi barcha qiymatlarni kiriting:
-   - `NEXT_PUBLIC_APP_URL` = Vercel domeni;
-   - `DEV_TELEGRAM_AUTH` = `0`.
-4. Deploy tugagach, botni sozlang:
+**Yangi versiyani chiqarish:**
 
 ```bash
-npm run bot:setup
+vercel deploy --prod
 ```
 
-Buni Admin → Sozlamalar’dagi tugma orqali ham qilsa bo‘ladi.
+Schema o'zgargan bo'lsa, deploy'dan oldin `migrate deploy` ni ishga tushiring.
 
-5. cron-job.org da eslatmalar uchun so‘rovni qo‘shing (yuqoriga qarang).
+> Production webhook yoqilgan paytda `npm run bot:dev` ni ishga tushirmang — u webhook'ni o'chiradi. Lokal sinov uchun alohida test bot ishlating yoki keyin `bot:setup` ni qayta bajaring.
 
-> **Production’ga chiqishdan oldin:** Vercel Hobby — notijorat foydalanish uchun (real klinika uchun Pro yoki boshqa hosting kerak). Supabase free 7 kun faolsiz qolsa pauza qiladi va avtomatik backup bermaydi. O‘zbekistonning shaxsga doir ma’lumotlar qonunidagi ma’lumotlarni lokalizatsiya qilish talabini yurist bilan aniqlang. Kod oddiy PostgreSQL ustida ishlaydi, shuning uchun mahalliy serverga ko‘chirish oson.
+**Muqobil:** Supabase (baza + Storage) — `DATABASE_URL`/`DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` kiritilsa, kod Supabase Storage'ga avtomatik o'tadi.
+
+### Admin panel botning ichida
+
+1. Admin panel → **Sozlamalar** → “Admin panelni botda ochish” → **Telegram akkauntni bog'lash** (havola 15 daqiqa amal qiladi).
+2. Botda Start bosing — menyuda **🛠 Admin panel** tugmasi paydo bo'ladi (`/admin` buyrug'i ham ishlaydi).
+3. Tugma panelni Telegram Mini App sifatida, parolsiz ochadi. Server Telegram imzosini tekshiradi va faqat bog'langan admin akkauntini kiritadi.
+
+> **Production'ga chiqishdan oldin:** Vercel Hobby notijorat foydalanish uchun mo'ljallangan — real klinika uchun Pro yoki boshqa hosting kerak. Neon Free faolsiz paytda bazani “uxlatadi” (birinchi so'rov ~1 soniya sekinroq bo'ladi). O'zbekistonning shaxsga doir ma'lumotlar qonunidagi lokalizatsiya talabini yurist bilan aniqlang. Kod oddiy PostgreSQL ustida ishlaydi, shuning uchun mahalliy serverga ko'chirish oson.
 
 ---
 

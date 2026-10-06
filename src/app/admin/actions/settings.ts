@@ -7,10 +7,12 @@ import { prisma } from "@/server/db";
 import { AppError } from "@/server/errors";
 import { sendAdminTestMessage } from "@/server/notify";
 import { setupBot } from "@/server/telegram/setup";
+import { botConfigured, botDeepLink } from "@/server/telegram/api";
+import { randomToken } from "@/server/auth/sign";
 import { normalizePhone } from "@/lib/phone";
 import { run, type ActionResult } from "./common";
 
-const localized = z.object({ uz: z.string().trim(), ru: z.string().trim() });
+const localized = z.object({ uz: z.string().trim(), ru: z.string().trim(), en: z.string().trim().default("") });
 
 const settingsSchema = z.object({
   clinicName: z.string().trim().min(2, "Klinika nomini kiriting"),
@@ -81,4 +83,26 @@ export async function testAdminMessageAction(): Promise<ActionResult> {
 export async function setupBotAction(): Promise<ActionResult<string[]>> {
   await requireAdmin();
   return run(() => setupBot());
+}
+
+/** Deep link that connects the current admin to their Telegram account (admin panel inside the bot). */
+export async function createAdminTelegramLinkAction(): Promise<ActionResult<{ url: string }>> {
+  const admin = await requireAdmin();
+  return run(async () => {
+    if (!botConfigured()) throw new AppError("VALIDATION", "Telegram bot sozlanmagan");
+    const token = randomToken();
+    await prisma.authToken.create({
+      data: { token, kind: "ADMIN_LINK", adminId: admin.id, expiresAt: new Date(Date.now() + 15 * 60_000) },
+    });
+    return { url: botDeepLink(`admin_${token}`) };
+  });
+}
+
+export async function unlinkAdminTelegramAction(): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  return run(async () => {
+    await prisma.admin.update({ where: { id: admin.id }, data: { telegramId: null } });
+    revalidatePath("/admin/settings");
+    return null;
+  });
 }

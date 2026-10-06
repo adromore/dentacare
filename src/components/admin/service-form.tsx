@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Switch, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { formatNumber } from "@/lib/utils";
+import { LOCALES } from "@/i18n/dictionaries";
 import { CATEGORY_LABELS } from "./labels";
 import { ImageField } from "./image-field";
 import { LocalizedField } from "./localized-field";
@@ -37,8 +38,8 @@ export function ServiceForm({ id, initial }: { id: string | null; initial: Servi
           <LocalizedField label="Nomi" value={v.name} onChange={(name) => set({ name })} />
           <LocalizedField label="Qisqa izoh" value={v.shortDescription} onChange={(shortDescription) => set({ shortDescription })} />
           <LocalizedField label="Toʻliq tavsif" value={v.description} onChange={(description) => set({ description })} multiline rows={4} />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(["uz", "ru"] as const).map((lang) => (
+          <div className="grid gap-3 lg:grid-cols-3">
+            {LOCALES.map((lang) => (
               <Field key={lang} label={`Afzalliklar · ${lang.toUpperCase()}`} hint="Har bir qatorda bittadan">
                 {(fid) => (
                   <Textarea

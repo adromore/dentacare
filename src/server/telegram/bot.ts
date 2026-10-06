@@ -7,12 +7,12 @@ import { appointmentInclude, setAppointmentStatus } from "../booking";
 import { setConsultationStatus } from "../consultations";
 import { notifyAppointmentCancelled, notifyAppointmentConfirmed, notifyConsultationStatus } from "../notify";
 import { adminMessages } from "./messages";
-import { botToken, miniAppUrl, publicHttps } from "./api";
+import { appUrl, botToken, miniAppUrl, publicHttps } from "./api";
 import { tr } from "@/lib/localized";
 import { formatPhone, normalizePhone } from "@/lib/phone";
 import { formatDateDots, formatTime, toDateKey } from "@/lib/time";
 import { escapeHtml, formatNumber } from "@/lib/utils";
-import type { Locale } from "@/i18n/dictionaries";
+import { LOCALES, isLocale, type Locale } from "@/i18n/dictionaries";
 
 const T = {
   uz: {
@@ -85,15 +85,100 @@ const T = {
     phoneOk: "✅ Номер подтверждён.",
     status: { NEW: "ожидает", CONFIRMED: "подтверждена" } as Record<string, string>,
   },
-};
+  en: {
+    menu: {
+      consult: "🦷 Free consultation",
+      book: "📅 Book a visit",
+      doctors: "👨‍⚕️ Doctors",
+      services: "🩺 Services",
+      my: "📋 My visits",
+      contact: "☎️ Contact",
+    },
+    open: (name: string) => `Open ${name}`,
+    welcome: (name: string, clinic: string) =>
+      `Hello, <b>${name}</b>! 👋\n\nWelcome to <b>${clinic}</b> dental clinic.\n\nHere you can:\n• book a free consultation,\n• choose a doctor and a convenient time,\n• see your visits.\n\nChoose from the menu 👇`,
+    consult: "🦷 <b>Free consultation</b>\n\nA doctor's check-up and treatment plan — free of charge. Leave your name, phone and a convenient time — our administrator will contact you.",
+    consultBtn: "Book a consultation",
+    book: "📅 <b>Book an appointment</b>\n\nService → doctor → date and time. Takes 1 minute.",
+    bookBtn: "Book now",
+    doctors: "👨‍⚕️ <b>Our doctors</b>",
+    doctorsBtn: "Choose a doctor",
+    services: "🩺 <b>Services and prices</b>",
+    servicesBtn: "All services",
+    free: "free",
+    from: (p: string) => `from ${p}`,
+    years: (n: number) => `${n} ${n === 1 ? "year" : "years"} of experience`,
+    myTitle: "📋 <b>Your upcoming visits</b>",
+    myEmpty: "You have no upcoming visits.",
+    myBtn: "Manage my visits",
+    contact: (c: { phone: string; address: string; hours: string }) =>
+      `☎️ <b>Contact</b>\n\n📞 ${c.phone}\n📍 ${c.address}\n🕘 ${c.hours}`,
+    mapBtn: "🗺 Open in maps",
+    loginOk: "✅ Website login confirmed. Go back to your browser — the page will update automatically.\n\nIf you did not request this, simply ignore this message.",
+    linkOk: "✅ Your visit is now linked to Telegram. Confirmations and reminders will arrive here.",
+    expired: "⌛️ The link has expired or was already used. Please try again on the website.",
+    phoneOk: "✅ Your number is verified.",
+    status: { NEW: "pending", CONFIRMED: "confirmed" } as Record<string, string>,
+  },
+} satisfies Record<Locale, unknown>;
 
-const lang = (ctx: Context): Locale => (ctx.from?.language_code?.startsWith("ru") ? "ru" : "uz");
+const LANG_BUTTONS: Record<Locale, string> = { uz: "🇺🇿 Oʻzbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English" };
+const LANG_PROMPT = "🌐 Tilni tanlang · Выберите язык · Choose language";
+
+/**
+ * Bot language: the user's saved choice (/lang), else their clinic profile, else Uzbek.
+ * The Telegram app language is deliberately ignored — conversations start in Uzbek.
+ */
+async function localeFor(ctx: Context): Promise<Locale> {
+  const id = ctx.from ? String(ctx.from.id) : null;
+  if (!id) return "uz";
+  const pref = await prisma.telegramUser.findUnique({ where: { id }, select: { locale: true } });
+  if (pref && isLocale(pref.locale)) return pref.locale;
+  const client = await prisma.client.findUnique({ where: { telegramId: id }, select: { locale: true } });
+  return client && isLocale(client.locale) ? client.locale : "uz";
+}
+
+function languageKeyboard() {
+  const kb = new InlineKeyboard();
+  LOCALES.forEach((l) => kb.text(LANG_BUTTONS[l], `lang:${l}`));
+  return kb;
+}
+
 const fullName = (ctx: Context) => [ctx.from?.first_name, ctx.from?.last_name].filter(Boolean).join(" ");
 
-function mainKeyboard(l: Locale) {
+const ADMIN_BUTTON = "🛠 Admin panel";
+
+function mainKeyboard(l: Locale, admin = false) {
   const m = T[l].menu;
-  return new Keyboard().text(m.consult).text(m.book).row().text(m.doctors).text(m.services).row().text(m.my).text(m.contact).resized().persistent();
+  const kb = new Keyboard().text(m.consult).text(m.book).row().text(m.doctors).text(m.services).row().text(m.my).text(m.contact);
+  if (admin) kb.row().text(ADMIN_BUTTON);
+  return kb.resized().persistent();
 }
+
+async function isAdmin(ctx: Context) {
+  if (!ctx.from) return false;
+  return Boolean(await prisma.admin.findUnique({ where: { telegramId: String(ctx.from.id) }, select: { id: true } }));
+}
+
+/** Main menu; linked admins get an extra "Admin panel" row. */
+async function keyboardFor(ctx: Context, l: Locale) {
+  return mainKeyboard(l, ctx.chat?.type === "private" && (await isAdmin(ctx)));
+}
+
+/** Admin panel as a Mini App (private chats, HTTPS) or a plain link otherwise. */
+function adminPanelButton(ctx: Context) {
+  const kb = new InlineKeyboard();
+  return ctx.chat?.type === "private" && publicHttps()
+    ? kb.webApp("🛠 Admin panelni ochish", `${appUrl()}/admin/tg`)
+    : kb.url("🛠 Admin panelni ochish", `${appUrl()}/admin`);
+}
+
+const ADMIN_COMMANDS = [
+  { command: "start", description: "Bosh menyu" },
+  { command: "admin", description: "Admin panelni ochish" },
+  { command: "lang", description: "Tilni oʻzgartirish" },
+  { command: "chatid", description: "Shu chat ID raqami" },
+];
 
 /** Inline button that opens a Mini App screen (HTTPS only). */
 function appButton(text: string, path: string) {
@@ -107,28 +192,48 @@ function createBot() {
 
   // ── /start (+ deep links) ─────────────────────────────
   bot.command("start", async (ctx) => {
-    const l = lang(ctx);
+    const l = await localeFor(ctx);
     const payload = ctx.match?.trim() ?? "";
     const tgId = String(ctx.from!.id);
+
+    if (payload.startsWith("admin_")) {
+      const row = await prisma.authToken.findUnique({ where: { token: payload.slice(6) } });
+      if (!row || row.kind !== "ADMIN_LINK" || !row.adminId || row.usedAt || row.expiresAt < new Date()) {
+        await ctx.reply(T[l].expired, { reply_markup: await keyboardFor(ctx, l) });
+        return;
+      }
+      // One Telegram account per admin: free it from any other admin first.
+      await prisma.$transaction([
+        prisma.admin.updateMany({ where: { telegramId: tgId, NOT: { id: row.adminId } }, data: { telegramId: null } }),
+        prisma.admin.update({ where: { id: row.adminId }, data: { telegramId: tgId } }),
+        prisma.authToken.update({ where: { id: row.id }, data: { usedAt: new Date(), telegramId: tgId } }),
+      ]);
+      await ctx.api.setMyCommands(ADMIN_COMMANDS, { scope: { type: "chat", chat_id: ctx.from!.id } }).catch(() => {});
+      await ctx.reply("✅ Admin panel Telegram akkauntingizga ulandi. Endi panel shu yerda, parolsiz ochiladi.", {
+        reply_markup: await keyboardFor(ctx, l),
+      });
+      await ctx.reply("👇", { reply_markup: adminPanelButton(ctx) });
+      return;
+    }
 
     if (payload.startsWith("login_") || payload.startsWith("link_")) {
       const kind = payload.startsWith("login_") ? "LOGIN" : "LINK";
       const token = payload.slice(kind === "LOGIN" ? 6 : 5);
       const row = await prisma.authToken.findUnique({ where: { token } });
       if (!row || row.kind !== kind || row.usedAt || row.expiresAt < new Date() || (kind === "LOGIN" && row.telegramId)) {
-        await ctx.reply(T[l].expired, { reply_markup: mainKeyboard(l) });
+        await ctx.reply(T[l].expired, { reply_markup: await keyboardFor(ctx, l) });
         return;
       }
       if (kind === "LOGIN") {
         await prisma.authToken.update({ where: { id: row.id }, data: { telegramId: tgId, telegramName: fullName(ctx) } });
-        await ctx.reply(T[l].loginOk, { reply_markup: mainKeyboard(l) });
+        await ctx.reply(T[l].loginOk, { reply_markup: await keyboardFor(ctx, l) });
       } else {
         await prisma.$transaction([
           prisma.appointment.updateMany({ where: { id: { in: row.appointmentIds }, bookedByTelegramId: null }, data: { bookedByTelegramId: tgId } }),
           prisma.consultation.updateMany({ where: { id: { in: row.consultationIds }, bookedByTelegramId: null }, data: { bookedByTelegramId: tgId } }),
           prisma.authToken.update({ where: { id: row.id }, data: { usedAt: new Date(), telegramId: tgId } }),
         ]);
-        await ctx.reply(T[l].linkOk, { reply_markup: mainKeyboard(l) });
+        await ctx.reply(T[l].linkOk, { reply_markup: await keyboardFor(ctx, l) });
       }
       return;
     }
@@ -136,10 +241,37 @@ function createBot() {
     const settings = await getSettings();
     await ctx.reply(T[l].welcome(escapeHtml(ctx.from?.first_name ?? ""), escapeHtml(settings.clinicName)), {
       ...html,
-      reply_markup: mainKeyboard(l),
+      reply_markup: await keyboardFor(ctx, l),
     });
-    const open = appButton(T[l].open(settings.clinicName), "");
-    if (open) await ctx.reply("👇", { reply_markup: open });
+    // Second message: open the Mini App + switch language.
+    const keyboard = languageKeyboard();
+    if (publicHttps()) keyboard.row().webApp(T[l].open(settings.clinicName), miniAppUrl());
+    await ctx.reply(LANG_PROMPT, { reply_markup: keyboard });
+  });
+
+  bot.command("lang", (ctx) => ctx.reply(LANG_PROMPT, { reply_markup: languageKeyboard() }));
+
+  const openAdmin = async (ctx: Context) => {
+    if (!(await isAdmin(ctx))) {
+      await ctx.reply("⛔️ Admin panel faqat bogʻlangan administratorlar uchun. Admin panel → Sozlamalar → “Admin panelni botda ochish”.");
+      return;
+    }
+    await ctx.reply("🛠 <b>Admin panel</b>\n\nQabullar, konsultatsiyalar, jadval va sozlamalar.", { ...html, reply_markup: adminPanelButton(ctx) });
+  };
+  bot.command("admin", openAdmin);
+  bot.hears(ADMIN_BUTTON, openAdmin);
+
+  bot.callbackQuery(/^lang:(uz|ru|en)$/, async (ctx) => {
+    const l = ctx.match[1] as Locale;
+    const id = String(ctx.from.id);
+    await prisma.telegramUser.upsert({ where: { id }, update: { locale: l }, create: { id, locale: l } });
+    await prisma.client.updateMany({ where: { telegramId: id }, data: { locale: l } });
+    await ctx.answerCallbackQuery({ text: LANG_BUTTONS[l] });
+    const settings = await getSettings();
+    await ctx.reply(T[l].welcome(escapeHtml(ctx.from.first_name ?? ""), escapeHtml(settings.clinicName)), {
+      ...html,
+      reply_markup: await keyboardFor(ctx, l),
+    });
   });
 
   bot.command("chatid", (ctx) =>
@@ -147,8 +279,12 @@ function createBot() {
   );
 
   // ── Menu ──────────────────────────────────────────────
+  // Menu buttons exist in every language; reply in the language of the pressed button.
   const on = (key: keyof (typeof T)["uz"]["menu"], handler: (ctx: Context, l: Locale) => Promise<unknown>) =>
-    bot.hears([T.uz.menu[key], T.ru.menu[key]], (ctx) => handler(ctx, T.ru.menu[key] === ctx.message?.text ? "ru" : "uz"));
+    bot.hears(
+      LOCALES.map((l) => T[l].menu[key]),
+      (ctx) => handler(ctx, LOCALES.find((l) => T[l].menu[key] === ctx.message?.text) ?? "uz"),
+    );
 
   on("consult", (ctx, l) => ctx.reply(T[l].consult, { ...html, reply_markup: appButton(T[l].consultBtn, "/consultation") }));
   on("book", (ctx, l) => ctx.reply(T[l].book, { ...html, reply_markup: appButton(T[l].bookBtn, "/booking") }));
@@ -215,7 +351,8 @@ function createBot() {
     if (byPhone && !byPhone.telegramId && !byTelegram) {
       await prisma.client.update({ where: { id: byPhone.id }, data: { telegramId: tgId, telegramUsername: ctx.from.username ?? byPhone.telegramUsername } });
     }
-    await ctx.reply(T[lang(ctx)].phoneOk, { reply_markup: mainKeyboard(lang(ctx)) });
+    const l = await localeFor(ctx);
+    await ctx.reply(T[l].phoneOk, { reply_markup: await keyboardFor(ctx, l) });
   });
 
   // ── Admin chat buttons: a:c:<id> / a:x:<id> / k:c:<id> / k:x:<id> ──
@@ -254,13 +391,15 @@ function createBot() {
     }
   });
 
-  bot.on("message", (ctx) => {
+  bot.on("message", async (ctx) => {
     if (ctx.chat.type !== "private") return;
-    const l = lang(ctx);
-    return ctx.reply(l === "ru" ? "Выберите пункт меню 👇" : "Menyudan tanlang 👇", { reply_markup: mainKeyboard(l) });
+    const l = await localeFor(ctx);
+    const hint: Record<Locale, string> = { uz: "Menyudan tanlang 👇", ru: "Выберите пункт меню 👇", en: "Choose from the menu 👇" };
+    return ctx.reply(hint[l], { reply_markup: await keyboardFor(ctx, l) });
   });
 
-  bot.catch((err) => console.error("Telegram bot error:", err.error));
+  // Log the inner error only: BotError also carries ctx (which includes the bot token).
+  bot.catch((err) => console.error("Telegram bot error:", err.error instanceof Error ? err.error.message : err.error));
   return bot;
 }
 

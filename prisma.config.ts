@@ -8,7 +8,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    // Migrations need a direct (non-pooled) connection on Supabase.
-    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+    // Migrations need a direct (non-pooled) connection (Supabase DIRECT_URL / Neon DATABASE_URL_UNPOOLED).
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL,
   },
 });

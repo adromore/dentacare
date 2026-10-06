@@ -52,6 +52,8 @@ enum NotificationStatus {
 enum AuthTokenKind {
   LOGIN
   LINK
+  /// Connects an admin account to a Telegram user (admin panel inside the bot)
+  ADMIN_LINK
 }
 
 model Client {
@@ -77,6 +79,8 @@ model Admin {
   email        String   @unique
   name         String
   passwordHash String
+  /// Telegram user allowed to open the admin panel from the bot without a password
+  telegramId   String?  @unique
   createdAt    DateTime @default(now())
 
   @@map("admins")
@@ -277,6 +281,17 @@ model Settings {
   @@map("settings")
 }
 
+/// Bot language preference per Telegram user (bot conversations default to Uzbek).
+model TelegramUser {
+  /// Telegram user id
+  id        String   @id
+  locale    String   @default("uz")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("telegram_users")
+}
+
 /// Short-lived tokens for Telegram deep links: web login and linking web bookings to Telegram.
 model AuthToken {
   id              String        @id @default(cuid())
@@ -284,6 +299,7 @@ model AuthToken {
   kind            AuthTokenKind
   telegramId      String?
   telegramName    String?
+  adminId         String?
   appointmentIds  String[]
   consultationIds String[]
   expiresAt       DateTime

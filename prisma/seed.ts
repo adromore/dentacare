@@ -19,15 +19,17 @@ const SERVICES = [
     priceType: "FIXED" as const,
     price: 350_000,
     durationMin: 40,
-    name: { uz: "Tish tozalash", ru: "Чистка зубов" },
-    short: { uz: "Professional gigiyena", ru: "Профессиональная гигиена" },
+    name: { uz: "Tish tozalash", ru: "Чистка зубов", en: "Teeth cleaning" },
+    short: { uz: "Professional gigiyena", ru: "Профессиональная гигиена", en: "Professional hygiene" },
     description: {
       uz: "Ultratovush va Air Flow yordamida tish toshlari va karashni olib tashlash, tishlarni silliqlash va ftorlash. Har 6 oyda tavsiya etiladi.",
       ru: "Удаление зубного камня и налёта ультразвуком и Air Flow, полировка и фторирование. Рекомендуется каждые 6 месяцев.",
+      en: "Removal of tartar and plaque with ultrasound and Air Flow, polishing and fluoridation. Recommended every 6 months.",
     },
     benefits: {
       uz: ["Tish toshlarini tozalash", "Ogʻiz gigiyenasini yaxshilash", "Toza va sogʻlom tabassum"],
       ru: ["Удаление зубного камня", "Улучшение гигиены полости рта", "Чистая и здоровая улыбка"],
+      en: ["Tartar removal","Better oral hygiene","A clean, healthy smile"],
     },
   },
   {
@@ -37,15 +39,17 @@ const SERVICES = [
     priceType: "FROM" as const,
     price: 300_000,
     durationMin: 60,
-    name: { uz: "Plomba qoʻyish", ru: "Пломбирование" },
-    short: { uz: "Kariesni davolash", ru: "Лечение кариеса" },
+    name: { uz: "Plomba qoʻyish", ru: "Пломбирование", en: "Dental fillings" },
+    short: { uz: "Kariesni davolash", ru: "Лечение кариеса", en: "Caries treatment" },
     description: {
       uz: "Kariesni ogʻriqsiz davolash va tish rangiga mos zamonaviy fotopolimer plomba qoʻyish.",
       ru: "Безболезненное лечение кариеса и установка современной светоотверждаемой пломбы в цвет зуба.",
+      en: "Pain-free caries treatment and a modern light-cured filling matched to your tooth colour.",
     },
     benefits: {
       uz: ["Ogʻriqsiz anesteziya", "Tish rangiga mos material", "Uzoq muddatli natija"],
       ru: ["Безболезненная анестезия", "Материал в цвет зуба", "Долговечный результат"],
+      en: ["Pain-free anaesthesia","Tooth-coloured material","Long-lasting result"],
     },
   },
   {
@@ -55,15 +59,17 @@ const SERVICES = [
     priceType: "FROM" as const,
     price: 4_500_000,
     durationMin: 90,
-    name: { uz: "Tish implantatsiyasi", ru: "Имплантация зубов" },
-    short: { uz: "Yoʻqolgan tishni tiklash", ru: "Восстановление утраченного зуба" },
+    name: { uz: "Tish implantatsiyasi", ru: "Имплантация зубов", en: "Dental implants" },
+    short: { uz: "Yoʻqolgan tishni tiklash", ru: "Восстановление утраченного зуба", en: "Replacing a missing tooth" },
     description: {
       uz: "Yoʻqolgan tish oʻrniga titan implant va tabiiy koʻrinishdagi koronka oʻrnatish. Rentgen va davolash rejasi bilan.",
       ru: "Установка титанового импланта и коронки естественного вида на месте утраченного зуба. С рентгеном и планом лечения.",
+      en: "A titanium implant and a natural-looking crown in place of a missing tooth. Includes X-ray and a treatment plan.",
     },
     benefits: {
       uz: ["Sertifikatlangan implantlar", "Tabiiy koʻrinish", "Umrbod kafolat"],
       ru: ["Сертифицированные импланты", "Естественный вид", "Пожизненная гарантия"],
+      en: ["Certified implants","Natural look","Lifetime warranty"],
     },
   },
   {
@@ -73,15 +79,17 @@ const SERVICES = [
     priceType: "FROM" as const,
     price: 3_500_000,
     durationMin: 60,
-    name: { uz: "Ortodontiya (Breket)", ru: "Ортодонтия (брекеты)" },
-    short: { uz: "Tishlarni tekislash", ru: "Выравнивание зубов" },
+    name: { uz: "Ortodontiya (Breket)", ru: "Ортодонтия (брекеты)", en: "Orthodontics (braces)" },
+    short: { uz: "Tishlarni tekislash", ru: "Выравнивание зубов", en: "Teeth straightening" },
     description: {
       uz: "Metall, keramik va safir breket tizimlari hamda elayner yordamida tishlar qatorini tekislash va prikusni toʻgʻrilash.",
       ru: "Выравнивание зубного ряда и исправление прикуса металлическими, керамическими, сапфировыми брекетами и элайнерами.",
+      en: "Straightening teeth and correcting the bite with metal, ceramic and sapphire braces or aligners.",
     },
     benefits: {
       uz: ["Chiroyli va tekis tishlar", "Toʻgʻri prikus", "Bolalar va kattalar uchun"],
       ru: ["Красивые ровные зубы", "Правильный прикус", "Для детей и взрослых"],
+      en: ["Beautiful, straight teeth","A correct bite","For children and adults"],
     },
   },
   {
@@ -91,15 +99,17 @@ const SERVICES = [
     priceType: "FIXED" as const,
     price: 1_200_000,
     durationMin: 60,
-    name: { uz: "Tishlarni oqartirish", ru: "Отбеливание зубов" },
-    short: { uz: "4–8 tonga oqroq", ru: "Светлее на 4–8 тонов" },
+    name: { uz: "Tishlarni oqartirish", ru: "Отбеливание зубов", en: "Teeth whitening" },
+    short: { uz: "4–8 tonga oqroq", ru: "Светлее на 4–8 тонов", en: "4–8 shades whiter" },
     description: {
       uz: "Klinikada xavfsiz professional oqartirish — bir seansda tishlar bir necha tonga oqaradi.",
       ru: "Безопасное профессиональное отбеливание в клинике — зубы светлее на несколько тонов за один сеанс.",
+      en: "Safe professional in-clinic whitening — teeth several shades whiter in a single session.",
     },
     benefits: {
       uz: ["Bir seansda natija", "Emal uchun xavfsiz", "Yorqin tabassum"],
       ru: ["Результат за один сеанс", "Безопасно для эмали", "Сияющая улыбка"],
+      en: ["Results in one session","Safe for enamel","A radiant smile"],
     },
   },
   {
@@ -109,15 +119,17 @@ const SERVICES = [
     priceType: "FROM" as const,
     price: 1_800_000,
     durationMin: 90,
-    name: { uz: "Estetik stomatologiya", ru: "Эстетическая стоматология" },
-    short: { uz: "Vinir va restavratsiya", ru: "Виниры и реставрация" },
+    name: { uz: "Estetik stomatologiya", ru: "Эстетическая стоматология", en: "Cosmetic dentistry" },
+    short: { uz: "Vinir va restavratsiya", ru: "Виниры и реставрация", en: "Veneers and restoration" },
     description: {
       uz: "Vinirlar, badiiy restavratsiya va tabassum dizayni — shakli va rangi mukammal tishlar.",
       ru: "Виниры, художественная реставрация и дизайн улыбки — идеальная форма и цвет зубов.",
+      en: "Veneers, artistic restoration and smile design — the perfect tooth shape and colour.",
     },
     benefits: {
       uz: ["Tabassum dizayni", "Keramik vinirlar", "Tabiiy natija"],
       ru: ["Дизайн улыбки", "Керамические виниры", "Естественный результат"],
+      en: ["Smile design","Ceramic veneers","Natural result"],
     },
   },
   {
@@ -127,15 +139,17 @@ const SERVICES = [
     priceType: "FROM" as const,
     price: 200_000,
     durationMin: 30,
-    name: { uz: "Bolalar stomatologiyasi", ru: "Детская стоматология" },
-    short: { uz: "Qoʻrqmasdan davolanamiz", ru: "Лечим без страха" },
+    name: { uz: "Bolalar stomatologiyasi", ru: "Детская стоматология", en: "Children's dentistry" },
+    short: { uz: "Qoʻrqmasdan davolanamiz", ru: "Лечим без страха", en: "Treatment without fear" },
     description: {
       uz: "Sut tishlarini davolash, germetizatsiya va profilaktika. Bolalar uchun doʻstona muhit va oʻyin shaklidagi yondashuv.",
       ru: "Лечение молочных зубов, герметизация и профилактика. Дружелюбная атмосфера и игровой подход.",
+      en: "Treatment of baby teeth, fissure sealing and prevention. A friendly atmosphere and a playful approach.",
     },
     benefits: {
       uz: ["Doʻstona muhit", "Ogʻriqsiz davolash", "Profilaktika maslahatlari"],
       ru: ["Дружелюбная атмосфера", "Лечение без боли", "Советы по профилактике"],
+      en: ["Friendly atmosphere","Pain-free treatment","Prevention advice"],
     },
   },
   {
@@ -145,15 +159,17 @@ const SERVICES = [
     priceType: "FREE" as const,
     price: 0,
     durationMin: 30,
-    name: { uz: "Konsultatsiya", ru: "Консультация" },
-    short: { uz: "Koʻrik va davolash rejasi", ru: "Осмотр и план лечения" },
+    name: { uz: "Konsultatsiya", ru: "Консультация", en: "Consultation" },
+    short: { uz: "Koʻrik va davolash rejasi", ru: "Осмотр и план лечения", en: "Check-up and treatment plan" },
     description: {
       uz: "Shifokor koʻrigi, muammo tashxisi va aniq narxlar bilan davolash rejasi. Birinchi konsultatsiya bepul.",
       ru: "Осмотр врача, диагностика и план лечения с точными ценами. Первая консультация бесплатно.",
+      en: "A doctor's check-up, diagnosis and a treatment plan with exact prices. The first consultation is free.",
     },
     benefits: {
       uz: ["Shifokor koʻrigi", "Davolash rejasi", "Narxlar boʻyicha maslahat"],
       ru: ["Осмотр врача", "План лечения", "Консультация по ценам"],
+      en: ["Doctor's check-up","Treatment plan","Price consultation"],
     },
   },
 ];
@@ -167,10 +183,11 @@ const DOCTORS = [
   {
     name: "Dr. Akmaljon Rashidov",
     photo: unsplash("photo-1729162128021-f37dca3ff30d"),
-    specialty: { uz: "Implantolog, jarroh", ru: "Имплантолог, хирург" },
+    specialty: { uz: "Implantolog, jarroh", ru: "Имплантолог, хирург", en: "Implantologist, surgeon" },
     bio: {
       uz: "Dental implantatsiya va murakkab jarrohlik amaliyotlari boʻyicha mutaxassis. 1500 dan ortiq implant oʻrnatgan.",
       ru: "Специалист по дентальной имплантации и сложным хирургическим операциям. Установил более 1500 имплантов.",
+      en: "Specialist in dental implants and complex oral surgery. Has placed more than 1,500 implants.",
     },
     experienceYears: 8,
     rating: 4.9,
@@ -181,10 +198,11 @@ const DOCTORS = [
   {
     name: "Dr. Malika Karimova",
     photo: unsplash("photo-1770134223774-13b735e29201"),
-    specialty: { uz: "Ortodont", ru: "Ортодонт" },
+    specialty: { uz: "Ortodont", ru: "Ортодонт", en: "Orthodontist" },
     bio: {
       uz: "Breket tizimlari va elaynerlar boʻyicha mutaxassis. Bolalar va kattalar prikusini toʻgʻrilaydi.",
       ru: "Специалист по брекет-системам и элайнерам. Исправляет прикус у детей и взрослых.",
+      en: "Specialist in braces and aligners. Corrects bites in children and adults.",
     },
     experienceYears: 6,
     rating: 4.8,
@@ -195,10 +213,11 @@ const DOCTORS = [
   {
     name: "Dr. Sardor Bekov",
     photo: unsplash("photo-1667133295308-9ef24f71952e"),
-    specialty: { uz: "Terapevt", ru: "Терапевт" },
+    specialty: { uz: "Terapevt", ru: "Терапевт", en: "General dentist" },
     bio: {
       uz: "Kariesni davolash, kanal davolash, professional gigiyena va oqartirish boʻyicha tajribali shifokor.",
       ru: "Опытный врач по лечению кариеса и каналов, профессиональной гигиене и отбеливанию.",
+      en: "Experienced in caries and root canal treatment, professional hygiene and whitening.",
     },
     experienceYears: 7,
     rating: 4.7,
@@ -209,10 +228,11 @@ const DOCTORS = [
   {
     name: "Dr. Nilufar Ismoilova",
     photo: unsplash("photo-1593636677199-11450abb6e7b"),
-    specialty: { uz: "Bolalar stomatologi", ru: "Детский стоматолог" },
+    specialty: { uz: "Bolalar stomatologi", ru: "Детский стоматолог", en: "Paediatric dentist" },
     bio: {
       uz: "Bolalar bilan ishlashni sevadi. Kichik bemorlar ham qoʻrqmasdan davolanadi.",
       ru: "Любит работать с детьми. Даже маленькие пациенты лечатся без страха.",
+      en: "Loves working with children. Even the youngest patients get treated without fear.",
     },
     experienceYears: 5,
     rating: 4.9,
@@ -222,8 +242,11 @@ const DOCTORS = [
   },
 ];
 
+// The demo Telegram id matches the fake Mini App user in dev (src/app/tg/layout.tsx).
+// It is only used for a local database — never seed made-up ids into a real one.
+const LOCAL_DB = /@(localhost|127.0.0.1)[:/]/.test(process.env.DATABASE_URL ?? "");
 const CLIENTS = [
-  { name: "Ali Karimov", phone: "+998901234567", telegramId: "100000001", telegramUsername: "alikarimov" },
+  { name: "Ali Karimov", phone: "+998901234567", telegramId: LOCAL_DB ? "100000001" : null, telegramUsername: "alikarimov" },
   { name: "Madina Soliyeva", phone: "+998907654321", telegramUsername: "madina_s" },
   { name: "Bekzod Normatov", phone: "+998935553311" },
   { name: "Dilshod Mirzayev", phone: "+998971112233", telegramUsername: "dilshod_m" },

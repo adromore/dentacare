@@ -7,14 +7,14 @@ import { prisma } from "@/server/db";
 import { AppError } from "@/server/errors";
 import { run, type ActionResult } from "./common";
 
-const localized = z.object({ uz: z.string().trim(), ru: z.string().trim() });
+const localized = z.object({ uz: z.string().trim(), ru: z.string().trim(), en: z.string().trim().default("") });
 
 const serviceSchema = z.object({
   slug: z.string().trim(),
   name: localized.refine((v) => v.uz.length > 1, "Xizmat nomini kiriting"),
   shortDescription: localized,
   description: localized,
-  benefits: z.object({ uz: z.array(z.string()), ru: z.array(z.string()) }),
+  benefits: z.object({ uz: z.array(z.string()), ru: z.array(z.string()), en: z.array(z.string()).default([]) }),
   category: z.string().min(1),
   imageUrl: z.string().trim(),
   priceType: z.enum(["FIXED", "FROM", "FREE"]),
@@ -52,7 +52,7 @@ export async function saveServiceAction(id: string | null, input: ServiceInput):
       name: s.name,
       shortDescription: s.shortDescription,
       description: s.description,
-      benefits: { uz: clean(s.benefits.uz), ru: clean(s.benefits.ru) },
+      benefits: { uz: clean(s.benefits.uz), ru: clean(s.benefits.ru), en: clean(s.benefits.en) },
       category: s.category,
       imageUrl: s.imageUrl || null,
       priceType: s.priceType,

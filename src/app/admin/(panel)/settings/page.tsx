@@ -1,4 +1,5 @@
 import { getSettings } from "@/server/settings";
+import { requireAdmin } from "@/server/auth/admin";
 import { getBotStatus } from "@/server/telegram/setup";
 import { appUrl } from "@/server/telegram/api";
 import type { ClinicStat } from "@/server/defaults";
@@ -11,12 +12,12 @@ import { formatPhone } from "@/lib/phone";
 export const metadata = { title: "Sozlamalar" };
 
 export default async function SettingsPage() {
-  const [s, bot] = await Promise.all([getSettings(), getBotStatus()]);
+  const [s, bot, admin] = await Promise.all([getSettings(), getBotStatus(), requireAdmin()]);
   const stats = (Array.isArray(s.stats) ? (s.stats as unknown as ClinicStat[]) : []).map((x) => ({
     value: String(x.value ?? ""),
     label: asLocalizedText(x.label),
   }));
-  while (stats.length < 4) stats.push({ value: "", label: { uz: "", ru: "" } });
+  while (stats.length < 4) stats.push({ value: "", label: { uz: "", ru: "", en: "" } });
 
   const initial: SettingsInput = {
     clinicName: s.clinicName,
@@ -40,7 +41,7 @@ export default async function SettingsPage() {
   return (
     <>
       <AdminPageHeader title="Sozlamalar" subtitle="Klinika maʼlumotlari, qabul qoidalari va Telegram" />
-      <SettingsForm initial={initial} bot={bot} appUrl={appUrl()} />
+      <SettingsForm initial={initial} bot={bot} appUrl={appUrl()} adminTelegramLinked={Boolean(admin.telegramId)} />
     </>
   );
 }

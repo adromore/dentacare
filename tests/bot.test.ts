@@ -45,6 +45,8 @@ async function cleanup() {
   await prisma.appointment.deleteMany({ where: { patientPhone: PHONE } });
   await prisma.client.deleteMany({ where: { phone: PHONE } });
   await prisma.authToken.deleteMany({ where: { token: { startsWith: "test-" } } });
+  await prisma.telegramUser.deleteMany({ where: { id: String(USER.id) } });
+  await prisma.admin.updateMany({ where: { telegramId: String(USER.id) }, data: { telegramId: null } });
 }
 
 beforeAll(async () => {
@@ -126,6 +128,44 @@ describe("telegram bot", () => {
     await bot.handleUpdate(callback(`a:x:${appt.id}`, 42));
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appt.id } })).status).toBe("NEW");
     expect(calls.find((c) => c.method === "answerCallbackQuery")?.payload.text).toBe("Ruxsat yoʻq");
+  });
+
+  it("starts in Uzbek and remembers a language chosen with /lang", async () => {
+    await bot.handleUpdate(message("/start"));
+    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("Assalomu alaykum");
+
+    calls = [];
+    await bot.handleUpdate(callback("lang:en", USER.id));
+    expect((await prisma.telegramUser.findUniqueOrThrow({ where: { id: String(USER.id) } })).locale).toBe("en");
+    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("Welcome to");
+
+    calls = [];
+    await bot.handleUpdate(message("/start"));
+    const reply = calls.find((c) => c.method === "sendMessage");
+    expect(String(reply?.payload.text)).toContain("Welcome to");
+    expect(JSON.stringify(reply?.payload.reply_markup)).toContain("Free consultation");
+
+    calls = [];
+    await bot.handleUpdate(message("🩺 Services"));
+    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("Teeth cleaning");
+  });
+
+  it("links an admin account and opens the admin panel only for linked admins", async () => {
+    await bot.handleUpdate(message("/admin"));
+    expect(String(calls.find((c) => c.method === "sendMessage")?.payload.text)).toContain("faqat bogʻlangan");
+
+    const admin = await prisma.admin.findFirstOrThrow();
+    await prisma.authToken.create({ data: { token: "test-admin", kind: "ADMIN_LINK", adminId: admin.id, expiresAt: new Date(Date.now() + 60_000) } });
+    calls = [];
+    await bot.handleUpdate(message("/start admin_test-admin"));
+    expect((await prisma.admin.findUniqueOrThrow({ where: { id: admin.id } })).telegramId).toBe(String(USER.id));
+    expect(calls.some((c) => c.method === "setMyCommands")).toBe(true);
+    expect(JSON.stringify(calls.find((c) => c.method === "sendMessage")?.payload.reply_markup)).toContain("Admin panel");
+
+    calls = [];
+    await bot.handleUpdate(message("🛠 Admin panel"));
+    const reply = calls.find((c) => c.method === "sendMessage");
+    expect(JSON.stringify(reply?.payload.reply_markup)).toContain("/admin");
   });
 
   it("answers /chatid in groups", async () => {

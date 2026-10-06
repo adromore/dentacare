@@ -1,8 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Bot, KeyRound, Send } from "lucide-react";
-import { saveSettingsAction, setupBotAction, testAdminMessageAction, type SettingsInput } from "@/app/admin/actions/settings";
+import { Bot, KeyRound, Send, ShieldCheck } from "lucide-react";
+import {
+  createAdminTelegramLinkAction,
+  saveSettingsAction,
+  setupBotAction,
+  testAdminMessageAction,
+  unlinkAdminTelegramAction,
+  type SettingsInput,
+} from "@/app/admin/actions/settings";
 import { changePasswordAction } from "@/app/admin/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input, PhoneInput, Select, Switch } from "@/components/ui/field";
@@ -13,7 +20,17 @@ type BotStatus =
   | { configured: false }
   | { configured: true; username?: string; webhookUrl?: string; pending?: number; lastError?: string | null; error?: string };
 
-export function SettingsForm({ initial, bot, appUrl }: { initial: SettingsInput; bot: BotStatus; appUrl: string }) {
+export function SettingsForm({
+  initial,
+  bot,
+  appUrl,
+  adminTelegramLinked,
+}: {
+  initial: SettingsInput;
+  bot: BotStatus;
+  appUrl: string;
+  adminTelegramLinked: boolean;
+}) {
   const toast = useToast();
   const [v, setV] = useState<SettingsInput>(initial);
   const [saving, setSaving] = useState(false);
@@ -58,10 +75,11 @@ export function SettingsForm({ initial, bot, appUrl }: { initial: SettingsInput;
         <Section title="Ishonch koʻrsatkichlari" subtitle="Bosh sahifadagi raqamlar (tajriba, mijozlar soni…)">
           <div className="space-y-3">
             {v.stats.map((s, i) => (
-              <div key={i} className="grid gap-2 sm:grid-cols-[120px_1fr_1fr]">
+              <div key={i} className="grid gap-2 sm:grid-cols-[100px_1fr_1fr_1fr]">
                 <Input value={s.value} onChange={(e) => setStat(i, { value: e.target.value })} placeholder="8+" aria-label="Qiymat" className="h-10" />
                 <Input value={s.label.uz} onChange={(e) => setStat(i, { label: { ...s.label, uz: e.target.value } })} placeholder="Yillik tajriba (UZ)" className="h-10" />
                 <Input value={s.label.ru} onChange={(e) => setStat(i, { label: { ...s.label, ru: e.target.value } })} placeholder="Лет опыта (RU)" className="h-10" />
+                <Input value={s.label.en} onChange={(e) => setStat(i, { label: { ...s.label, en: e.target.value } })} placeholder="Years of experience (EN)" className="h-10" />
               </div>
             ))}
           </div>
@@ -109,6 +127,7 @@ export function SettingsForm({ initial, bot, appUrl }: { initial: SettingsInput;
           </Field>
           <TestMessageButton disabled={!v.adminChatId} />
         </Section>
+        {bot.configured ? <AdminTelegramSection linked={adminTelegramLinked} /> : null}
         <section className="card space-y-3 p-5">
           {error ? <p className="rounded-xl bg-danger-50 px-3 py-2 text-sm text-danger-600">{error}</p> : null}
           <Button block size="lg" loading={saving} onClick={save}>
@@ -228,6 +247,61 @@ function PasswordSection() {
       >
         Saqlash
       </Button>
+    </section>
+  );
+}
+
+function AdminTelegramSection({ linked }: { linked: boolean }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [opened, setOpened] = useState(false);
+  return (
+    <section className="card space-y-3 p-5">
+      <h2 className="flex items-center gap-2 font-semibold text-ink">
+        <ShieldCheck className="size-4 text-brand-500" /> Admin panelni botda ochish
+      </h2>
+      {linked ? (
+        <>
+          <p className="rounded-xl bg-success-50 px-3 py-2.5 text-sm text-success-600">
+            Telegram akkauntingiz bogʻlangan. Botda <b>“🛠 Admin panel”</b> tugmasi yoki <b>/admin</b> buyrugʻi panelni parolsiz ochadi.
+          </p>
+          <Button
+            variant="outline"
+            block
+            loading={busy}
+            onClick={async () => {
+              if (!window.confirm("Telegram akkauntni admin paneldan uzasizmi?")) return;
+              setBusy(true);
+              const res = await unlinkAdminTelegramAction();
+              setBusy(false);
+              toast(res.ok ? "Telegram uzildi" : res.error, res.ok ? "success" : "error");
+            }}
+          >
+            Uzish
+          </Button>
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-ink-soft">
+            Telegram akkauntingizni bogʻlang — keyin admin panel botning oʻzida, parolsiz ochiladi. Havola 15 daqiqa amal qiladi.
+          </p>
+          <Button
+            block
+            loading={busy}
+            onClick={async () => {
+              setBusy(true);
+              const res = await createAdminTelegramLinkAction();
+              setBusy(false);
+              if (!res.ok) return toast(res.error, "error");
+              window.open(res.data.url, "_blank", "noopener");
+              setOpened(true);
+            }}
+          >
+            <Send /> Telegram akkauntni bogʻlash
+          </Button>
+          {opened ? <p className="text-xs text-muted">Botda “Start” ni bosing, soʻng bu sahifani yangilang.</p> : null}
+        </>
+      )}
     </section>
   );
 }

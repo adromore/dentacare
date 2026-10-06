@@ -17,8 +17,9 @@ type Delivery = {
   dedupeKey?: string;
 };
 
-async function deliver(d: Delivery) {
-  if (d.dedupeKey && (await prisma.notification.findUnique({ where: { dedupeKey: d.dedupeKey }, select: { id: true } }))) return;
+/** Sends (or logs as skipped/failed) one message. Returns true only if Telegram accepted it. */
+async function deliver(d: Delivery): Promise<boolean> {
+  if (d.dedupeKey && (await prisma.notification.findUnique({ where: { dedupeKey: d.dedupeKey }, select: { id: true } }))) return false;
 
   let status: "SENT" | "FAILED" | "SKIPPED" = "SENT";
   let error: string | null = null;
@@ -59,6 +60,7 @@ async function deliver(d: Delivery) {
     // A parallel run already logged this dedupeKey.
     if (!(err instanceof Error && err.message.includes("Unique constraint"))) console.error(err);
   }
+  return status === "SENT";
 }
 
 /** Customer chats for a booking: who booked it + the client's linked Telegram. */
@@ -66,15 +68,18 @@ function clientChats(a: { bookedByTelegramId: string | null; client: { telegramI
   return [...new Set([a.bookedByTelegramId, a.client.telegramId].filter((x): x is string => Boolean(x)))];
 }
 
+/** Returns how many messages Telegram actually accepted. */
 async function toClient(a: AppointmentFull, type: string, text: string, dedupePrefix?: string) {
   const chats = clientChats(a);
   if (!chats.length) {
     await deliver({ type, recipient: "client", chatId: null, text, appointmentId: a.id, dedupeKey: dedupePrefix && `${dedupePrefix}:none` });
-    return;
+    return 0;
   }
+  let sent = 0;
   for (const chatId of chats) {
-    await deliver({ type, recipient: "client", chatId, text, appointmentId: a.id, dedupeKey: dedupePrefix && `${dedupePrefix}:${chatId}` });
+    if (await deliver({ type, recipient: "client", chatId, text, appointmentId: a.id, dedupeKey: dedupePrefix && `${dedupePrefix}:${chatId}` })) sent++;
   }
+  return sent;
 }
 
 function adminPanelButton(path: string) {
@@ -179,7 +184,7 @@ export async function notifyConsultationStatus(id: string) {
 export async function sendDueReminders(now = new Date()) {
   const settings = await getSettings();
   const thresholds = [...new Set(settings.reminderHours.filter((h) => h > 0))].sort((a, b) => b - a);
-  if (!thresholds.length) return { checked: 0, sent: 0 };
+  if (!thresholds.length) return { checked: 0, due: 0, sent: 0 };
 
   const HOUR = 60 * 60 * 1000;
   const appointments = await prisma.appointment.findMany({
@@ -187,12 +192,13 @@ export async function sendDueReminders(now = new Date()) {
     include: appointmentInclude,
   });
 
+  let due = 0;
   let sent = 0;
   for (const a of appointments) {
     const left = a.startsAt.getTime() - now.getTime();
-    const due = thresholds.filter((h) => left <= h * HOUR);
-    if (!due.length) continue;
-    const hours = Math.min(...due);
+    const passed = thresholds.filter((h) => left <= h * HOUR);
+    if (!passed.length) continue;
+    const hours = Math.min(...passed);
     const prefix = `reminder:${hours}:${a.id}`;
     if (await prisma.notification.findFirst({ where: { dedupeKey: { startsWith: prefix } }, select: { id: true } })) continue;
 
@@ -208,10 +214,10 @@ export async function sendDueReminders(now = new Date()) {
       });
       continue;
     }
-    await toClient(a, "REMINDER", clientMessages.reminder(a, settings.address), prefix);
-    sent++;
+    due++;
+    sent += await toClient(a, "REMINDER", clientMessages.reminder(a, settings.address), prefix);
   }
-  return { checked: appointments.length, sent };
+  return { checked: appointments.length, due, sent };
 }
 
 export async function sendAdminTestMessage() {

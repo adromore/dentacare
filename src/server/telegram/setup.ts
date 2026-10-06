@@ -15,19 +15,27 @@ export async function setupBot({ webhook = true }: { webhook?: boolean } = {}): 
     log.push(`⚠️ TELEGRAM_BOT_USERNAME (${process.env.TELEGRAM_BOT_USERNAME}) haqiqiy username bilan mos emas: ${me.username}`);
   }
 
-  await tgApi("setMyCommands", {
-    commands: [
+  const commands = {
+    uz: [
       { command: "start", description: "Bosh menyu" },
+      { command: "lang", description: "Tilni oʻzgartirish" },
       { command: "chatid", description: "Shu chat ID raqami (admin uchun)" },
     ],
-  });
-  await tgApi("setMyCommands", {
-    language_code: "ru",
-    commands: [
+    ru: [
       { command: "start", description: "Главное меню" },
+      { command: "lang", description: "Сменить язык" },
       { command: "chatid", description: "ID этого чата (для админа)" },
     ],
-  });
+    en: [
+      { command: "start", description: "Main menu" },
+      { command: "lang", description: "Change language" },
+      { command: "chatid", description: "This chat ID (for admins)" },
+    ],
+  };
+  // Default (any app language) = Uzbek; ru/en apps get translated command hints.
+  await tgApi("setMyCommands", { commands: commands.uz });
+  await tgApi("setMyCommands", { language_code: "ru", commands: commands.ru });
+  await tgApi("setMyCommands", { language_code: "en", commands: commands.en });
   log.push("Buyruqlar ✓");
 
   if (!publicHttps()) {

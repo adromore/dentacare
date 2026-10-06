@@ -8,7 +8,7 @@ import { AppError } from "@/server/errors";
 import { dateKeyToDbDate, hhmmToMinutes, isValidDateKey, isValidHHMM } from "@/lib/time";
 import { run, type ActionResult } from "./common";
 
-const localized = z.object({ uz: z.string().trim(), ru: z.string().trim() });
+const localized = z.object({ uz: z.string().trim(), ru: z.string().trim(), en: z.string().trim().default("") });
 const hhmm = z.string().refine((v) => v === "" || isValidHHMM(v), "Vaqt notoʻgʻri");
 
 const doctorSchema = z.object({

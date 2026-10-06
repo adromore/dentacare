@@ -1,0 +1,12 @@
+# Never upload secrets or local-only data
+.env
+.env.*
+!.env.example
+.local-db
+.agents
+.claude
+node_modules
+.next
+src/generated
+public/uploads
+coverage

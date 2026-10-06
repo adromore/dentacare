@@ -1,5 +1,6 @@
-// Image uploads: Supabase Storage when configured, local public/uploads in development.
+// Image uploads: Vercel Blob or Supabase Storage when configured, local public/uploads in development.
 import { randomUUID } from "node:crypto";
+import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AppError } from "./errors";
@@ -15,6 +16,11 @@ export async function storeImage(file: File, folder: "doctors" | "services" | "m
   const name = `${folder}/${randomUUID()}.${ext}`;
   const bytes = Buffer.from(await file.arrayBuffer());
 
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(name, bytes, { access: "public", contentType: file.type, addRandomSuffix: false });
+    return blob.url;
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const bucket = process.env.SUPABASE_STORAGE_BUCKET || "uploads";
@@ -29,7 +35,7 @@ export async function storeImage(file: File, folder: "doctors" | "services" | "m
   }
 
   if (process.env.NODE_ENV === "production") {
-    throw new AppError("VALIDATION", "Supabase Storage sozlanmagan (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)");
+    throw new AppError("VALIDATION", "Rasm saqlash sozlanmagan (BLOB_READ_WRITE_TOKEN yoki Supabase Storage)");
   }
   const dir = path.join(process.cwd(), "public", "uploads", folder);
   await mkdir(dir, { recursive: true });

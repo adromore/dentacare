@@ -60,8 +60,8 @@ export function toTelegramUser(raw: RawTelegramUser): TelegramUser {
   };
 }
 
-export function parseInitData(raw: string, botToken: string): TelegramUser | null {
-  const fields = validateSignedData(raw, botToken);
+export function parseInitData(raw: string, botToken: string, maxAgeSec?: number): TelegramUser | null {
+  const fields = validateSignedData(raw, botToken, maxAgeSec);
   if (!fields?.user) return null;
   try {
     return toTelegramUser(JSON.parse(fields.user));

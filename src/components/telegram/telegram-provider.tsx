@@ -3,7 +3,6 @@
 import Script from "next/script";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { setAuthHeader } from "@/lib/api-client";
-import { useI18n } from "@/i18n/client";
 
 type WebAppUser = {
   id: number;
@@ -93,7 +92,6 @@ export function TelegramProvider({ children, devUser }: { children: React.ReactN
     webApp: null,
     user: null,
   });
-  const { locale, setLocale } = useI18n();
   const initialized = useRef(false);
 
   const init = useCallback(() => {
@@ -124,8 +122,6 @@ export function TelegramProvider({ children, devUser }: { children: React.ReactN
             allowsWriteToPm: u.allows_write_to_pm,
           }
         : null;
-      // First launch: follow the Telegram app language.
-      if (!document.cookie.includes("locale=") && u?.language_code === "ru" && locale !== "ru") setLocale("ru");
       setState({ ready: true, isTelegram: true, isDev: false, webApp: wa, user });
     } else if (devUser) {
       setAuthHeader(`dev ${encodeURIComponent(JSON.stringify(devUser))}`);
@@ -133,7 +129,7 @@ export function TelegramProvider({ children, devUser }: { children: React.ReactN
     } else {
       setState({ ready: true, isTelegram: false, isDev: false, webApp: null, user: null });
     }
-  }, [devUser, locale, setLocale]);
+  }, [devUser]);
 
   useEffect(() => {
     // Script may already be loaded (client-side navigation back into /tg).

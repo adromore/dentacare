@@ -17,7 +17,7 @@ import { formatPhone } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { useMe } from "./use-me";
 
-export const LANGUAGE_NAMES: Record<Locale, string> = { uz: "Oʻzbekcha", ru: "Русский" };
+export const LANGUAGE_NAMES: Record<Locale, string> = { uz: "Oʻzbekcha", ru: "Русский", en: "English" };
 
 export function LanguageOptions({ onDone }: { onDone?: () => void }) {
   const { locale, setLocale } = useI18n();

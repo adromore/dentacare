@@ -15,7 +15,7 @@ Bitta Next.js loyiha, bitta backend, bitta PostgreSQL baza.
 | 1 | Web'da identifikatsiya | Qabulga yozilish **loginsiz**. Brauzer o‘zi yaratgan qabullarni imzolangan cookie orqali ko‘radi. Barcha qabullarni ko‘rish uchun **Telegram orqali kirish** (bot deep-link + polling). SMS yo‘q. |
 | 2 | Avto-tasdiqlash | Sozlamalarda `autoConfirm` toggle. **Default: o‘chiq** (admin qo‘lda tasdiqlaydi). |
 | 3 | Bepul konsultatsiya | Bu **so‘rov (lead)** — shifokor slotini band qilmaydi. Admin “Qabulga aylantirish” orqali shifokor + vaqt biriktiradi. |
-| 4 | Tillar | **uz (lotin) + ru**. UI matnlari lug‘atda, DB'dagi kontent `{uz, ru}` JSON maydonlarda. |
+| 4 | Tillar | **uz (lotin) + ru + en**, har doim **o‘zbek tilida ochiladi** (Telegram ilova tiliga qaralmaydi). UI matnlari lug‘atda, DB'dagi kontent `{uz, ru, en}` JSON maydonlarda (bo‘sh bo‘lsa — uz). Botda `/lang`, tanlov `telegram_users` jadvalida saqlanadi. |
 | 5 | Admin bildirishnomalari | Telegram guruhiga, inline tugmalar bilan (✅ Tasdiqlash / ❌ Bekor qilish). |
 | 6 | Rasmlar | Demo: o‘zimizning SVG tish illustratsiyalari + Unsplash (hotlink). Admin o‘z rasmlarini yuklaydi. |
 | 7 | Statuslar | Yagona enum: `NEW` Yangi · `CONFIRMED` Tasdiqlangan · `COMPLETED` Yakunlangan · `CANCELLED` Bekor qilingan · `NO_SHOW` Kelmadi (faqat qabul uchun). |
@@ -101,7 +101,7 @@ Dashboard · Qabullar · Bepul konsultatsiyalar · Mijozlar · Shifokorlar · Xi
 
 ## 7. Database
 
-`clients`, `admins`, `doctors`, `services`, `doctor_services`, `doctor_schedules`, `doctor_time_off`, `appointments`, `consultations`, `notifications`, `settings`, `auth_tokens`.
+`clients`, `admins`, `doctors`, `services`, `doctor_services`, `doctor_schedules`, `doctor_time_off`, `appointments`, `consultations`, `notifications`, `settings`, `auth_tokens`, `telegram_users` (bot tili).
 
 ## 8. Qilinmaydi (scope tashqarisi)
 
