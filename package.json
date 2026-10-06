@@ -19,7 +19,8 @@
     "db:studio": "prisma studio",
     "bot:setup": "tsx scripts/bot-setup.ts",
     "bot:dev": "tsx scripts/bot-dev.ts",
-    "admin:password": "tsx scripts/set-admin-password.ts"
+    "admin:password": "tsx scripts/set-admin-password.ts",
+    "admin:telegram": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

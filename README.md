@@ -69,6 +69,7 @@ So‘ng brauzerda oching:
 | `npm run db:studio` | Prisma Studio |
 | `npm run bot:setup` | Telegram webhook, Mini App tugmasi va buyruqlarni o‘rnatish (production) |
 | `npm run bot:dev` | Botni lokal **polling** rejimida ishga tushirish (webhook va HTTPS shart emas) |
+| `npm run admin:telegram <id>` | Telegram ID’ni bosh admin hisobiga bog‘lash (production: `node scripts/with-prod-env.mjs npm run admin:telegram <id>`) |
 | `npm run admin:password` | `.env` dagi `ADMIN_EMAIL`/`ADMIN_PASSWORD` bo‘yicha admin parolini yangilash |
 | `npm test` | Testlar (slotlar, initData, parallel bron, bot) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
