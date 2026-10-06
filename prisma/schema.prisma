@@ -1,0 +1,294 @@
+// DentaCare database schema.
+// Localized content fields are JSON: { "uz": "...", "ru": "..." }.
+// All timestamps are stored in UTC; the clinic works in Asia/Tashkent (UTC+5, no DST).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppointmentStatus {
+  NEW
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ConsultationStatus {
+  NEW
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum BookingSource {
+  TELEGRAM
+  WEB
+  ADMIN
+}
+
+enum PriceType {
+  FIXED
+  FROM
+  FREE
+}
+
+enum CancelledBy {
+  CLIENT
+  CLINIC
+}
+
+enum NotificationStatus {
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum AuthTokenKind {
+  LOGIN
+  LINK
+}
+
+model Client {
+  id               String         @id @default(cuid())
+  name             String
+  /// Normalized: +998XXXXXXXXX
+  phone            String         @unique
+  /// Linked only when verified (created by this Telegram user or phone confirmed via contact sharing)
+  telegramId       String?        @unique
+  telegramUsername String?
+  locale           String         @default("uz")
+  note             String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  appointments     Appointment[]
+  consultations    Consultation[]
+
+  @@map("clients")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+model Doctor {
+  id              String           @id @default(cuid())
+  name            String
+  photoUrl        String?
+  specialty       Json
+  bio             Json
+  experienceYears Int              @default(0)
+  rating          Float            @default(5)
+  reviewsCount    Int              @default(0)
+  isActive        Boolean          @default(true)
+  sortOrder       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  services        DoctorService[]
+  schedules       DoctorSchedule[]
+  timeOff         DoctorTimeOff[]
+  appointments    Appointment[]
+
+  @@map("doctors")
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  name             Json
+  shortDescription Json
+  description      Json
+  /// { "uz": string[], "ru": string[] }
+  benefits         Json
+  category         String
+  imageUrl         String?
+  priceType        PriceType       @default(FIXED)
+  /// UZS
+  price            Int             @default(0)
+  durationMin      Int             @default(30)
+  isActive         Boolean         @default(true)
+  sortOrder        Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  doctors          DoctorService[]
+  appointments     Appointment[]
+
+  @@map("services")
+}
+
+model DoctorService {
+  doctorId  String
+  serviceId String
+  doctor    Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, serviceId])
+  @@map("doctor_services")
+}
+
+/// Weekly working hours. Minutes are counted from 00:00 clinic local time.
+model DoctorSchedule {
+  id            String @id @default(cuid())
+  doctorId      String
+  /// 1 = Monday … 7 = Sunday
+  weekday       Int
+  startMin      Int
+  endMin        Int
+  breakStartMin Int?
+  breakEndMin   Int?
+  doctor        Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, weekday])
+  @@map("doctor_schedules")
+}
+
+/// Days off, vacations, holidays (inclusive date range).
+model DoctorTimeOff {
+  id        String   @id @default(cuid())
+  doctorId  String
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, startDate])
+  @@map("doctor_time_off")
+}
+
+model Appointment {
+  id                 String            @id @default(cuid())
+  /// Short human-readable code, e.g. DC-7K2M
+  code               String            @unique
+  clientId           String
+  doctorId           String
+  serviceId          String
+  startsAt           DateTime
+  endsAt             DateTime
+  status             AppointmentStatus @default(NEW)
+  source             BookingSource
+  /// Contact snapshot at booking time
+  patientName        String
+  patientPhone       String
+  telegramUsername   String?
+  comment            String?
+  adminNote          String?
+  /// Telegram user who created the booking (gets notifications, sees it in "My appointments")
+  bookedByTelegramId String?
+  cancelledBy        CancelledBy?
+  cancelReason       String?
+  confirmedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  client             Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  doctor             Doctor            @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  service            Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  consultation       Consultation?
+  notifications      Notification[]
+
+  @@index([doctorId, startsAt])
+  @@index([startsAt])
+  @@index([bookedByTelegramId])
+  @@map("appointments")
+}
+
+/// Free consultation request (lead). Does not reserve a doctor slot.
+model Consultation {
+  id                 String             @id @default(cuid())
+  clientId           String?
+  name               String
+  phone              String
+  preferredDate      DateTime           @db.Date
+  /// "HH:MM"
+  preferredTime      String
+  comment            String?
+  status             ConsultationStatus @default(NEW)
+  source             BookingSource
+  bookedByTelegramId String?
+  adminNote          String?
+  /// Set when the admin converts the request into an appointment
+  appointmentId      String?            @unique
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  client             Client?            @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  appointment        Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  notifications      Notification[]
+
+  @@index([status, createdAt])
+  @@index([bookedByTelegramId])
+  @@map("consultations")
+}
+
+/// Log of Telegram messages (sent, failed or skipped). dedupeKey prevents duplicate reminders.
+model Notification {
+  id             String             @id @default(cuid())
+  type           String
+  /// "client" | "admin"
+  recipient      String
+  chatId         String?
+  appointmentId  String?
+  consultationId String?
+  status         NotificationStatus
+  text           String
+  error          String?
+  dedupeKey      String?            @unique
+  createdAt      DateTime           @default(now())
+  appointment    Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  consultation   Consultation?      @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+/// Single-row clinic settings (id = 1).
+model Settings {
+  id                 Int      @id @default(1)
+  clinicName         String
+  phone              String
+  telegramUsername   String?
+  instagram          String?
+  address            Json
+  workingHours       Json
+  mapUrl             String?
+  mapEmbedUrl        String?
+  /// [{ "value": "8+", "label": { "uz": "...", "ru": "..." } }] — trust indicators on the home page
+  stats              Json
+  autoConfirm        Boolean  @default(false)
+  slotStepMin        Int      @default(30)
+  bookingHorizonDays Int      @default(30)
+  minLeadMinutes     Int      @default(120)
+  cancelCutoffHours  Int      @default(3)
+  reminderHours      Int[]    @default([24, 2])
+  /// Telegram group/chat that receives admin notifications
+  adminChatId        String?
+  updatedAt          DateTime @updatedAt
+
+  @@map("settings")
+}
+
+/// Short-lived tokens for Telegram deep links: web login and linking web bookings to Telegram.
+model AuthToken {
+  id              String        @id @default(cuid())
+  token           String        @unique
+  kind            AuthTokenKind
+  telegramId      String?
+  telegramName    String?
+  appointmentIds  String[]
+  consultationIds String[]
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime      @default(now())
+
+  @@map("auth_tokens")
+}

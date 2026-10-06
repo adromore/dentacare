@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+/* DentaCare design tokens — clean medical white + bright blue */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dce8ff;
+  --color-brand-200: #bcd3ff;
+  --color-brand-300: #8fb0ff;
+  --color-brand-400: #5b8cff;
+  --color-brand-500: #2f6bff;
+  --color-brand-600: #1f57e6;
+  --color-brand-700: #1a46b8;
+  --color-brand-800: #183b91;
+  --color-brand-900: #142f6e;
+
+  --color-ink: #0f1b3d;
+  --color-ink-soft: #33415c;
+  --color-muted: #6b7a94;
+  --color-line: #e5ecf7;
+  --color-canvas: #f4f8ff;
+
+  --color-success-50: #e9f9ef;
+  --color-success-600: #16a34a;
+  --color-warning-50: #fff5e6;
+  --color-warning-600: #d97706;
+  --color-danger-50: #ffeeee;
+  --color-danger-600: #e5484d;
+
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(47 107 255 / 0.07);
+  --shadow-float: 0 10px 30px rgb(47 107 255 / 0.25);
+  --shadow-nav: 0 -6px 24px rgb(15 27 61 / 0.06);
+
+  --radius-card: 1.25rem;
+
+  --animate-fade-up: fade-up 0.35s ease-out both;
+  --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 2px;
+  }
+  /* Respect the iOS home indicator / Telegram fullscreen insets */
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
+  }
+}
+
+@utility card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
