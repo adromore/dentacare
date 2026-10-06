@@ -166,13 +166,15 @@ Schema o'zgargan bo'lsa, deploy'dan oldin `migrate deploy` ni ishga tushiring.
 
 **Muqobil:** Supabase (baza + Storage) — `DATABASE_URL`/`DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` kiritilsa, kod Supabase Storage'ga avtomatik o'tadi.
 
-### Admin panel botning ichida (Mini App)
+### Admin panel botning ichida (Mini App, Telegram ID orqali)
 
-1. Botga `/admin` yozing → **“🔐 Admin panelga kirish”** tugmasi panelni bot ichida Mini App sifatida ochadi.
-2. Birinchi marta admin email va parolini kiriting — Telegram akkauntingiz admin hisobiga bog'lanadi.
-3. Shundan keyin menyuda **🛠 Admin panel** tugmasi paydo bo'ladi va panel parolsiz ochiladi (server Telegram imzosini tekshiradi).
+Bot ichida parol yo'q: kirish **faqat Telegram user ID** bo'yicha tekshiriladi (imzolangan initData).
 
-Muqobil: Admin → Sozlamalar → “Admin panelni botda ochish” → bir martalik bog'lash havolasi (parol so'ramaydi).
+- Admin botda **🛠 Admin panel** tugmasi yoki `/admin` bilan panelni Mini App sifatida ochadi.
+- Ruxsati yo'q odam `/admin` yoki `/id` yozsa, bot uning ID raqamini ko'rsatadi.
+- **Admin qo'shish:** Admin panel → **Adminlar** → Telegram ID + ism → “Qo'shish”. Yoki “Botga yaqinda yozganlar” ro'yxatidan **Admin qilish**. Yangi adminga bot o'zi xabar va tugma yuboradi.
+- O'chirish ham shu sahifada. O'zingizni va oxirgi adminni o'chirib bo'lmaydi.
+- Brauzerdan kirish uchun email + parol saqlanib qoladi (`/admin/login`). Telegram'dagi adminlarga email shart emas.
 
 > **Production'ga chiqishdan oldin:** Vercel Hobby notijorat foydalanish uchun mo'ljallangan — real klinika uchun Pro yoki boshqa hosting kerak. Neon Free faolsiz paytda bazani “uxlatadi” (birinchi so'rov ~1 soniya sekinroq bo'ladi). O'zbekistonning shaxsga doir ma'lumotlar qonunidagi lokalizatsiya talabini yurist bilan aniqlang. Kod oddiy PostgreSQL ustida ishlaydi, shuning uchun mahalliy serverga ko'chirish oson.
 
