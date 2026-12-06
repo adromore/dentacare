@@ -211,3 +211,11 @@ tests/                  Vitest testlari
 - Mini App so‘rovlari `Authorization: tma <initData>` bilan keladi va server HMAC orqali tekshiradi. Web cookie’lari imzolangan.
 - Kontent `{ uz, ru }` JSON maydonlarda, UI matnlari `src/i18n/dictionaries.ts` da.
 - Xizmat yoki shifokor o‘chirilmaydi — arxivlanadi (`isActive=false`), shunda eski qabullar buzilmaydi.
+
+## Litsenziya / License
+
+DentaCare'ning loyiha kodi [MIT litsenziyasi](LICENSE) asosida tarqatiladi.
+Tashqi rasmlar, brendlar va kutubxonalar o‘z egalarining shartlariga amal qiladi; ular ushbu MIT litsenziyasiga kirmaydi.
+
+DentaCare's original code is distributed under the [MIT License](LICENSE).
+Third-party images, branding, and dependencies are not covered by this license and remain subject to their respective terms.
